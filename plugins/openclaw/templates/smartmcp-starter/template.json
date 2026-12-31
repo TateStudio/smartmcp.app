@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "smartmcp-starter",
+  "name": "SmartMCP Governed Operations Agent",
+  "version": "2026.12.1",
+  "template": "./CLAW.md",
+  "description": "Ready-to-use OpenClaw agent template pre-connected to SmartMCP (533 audited integrations, secret scrubbing, one-tap approvals, live app alerts, and automatic context tuning) with zero personal chats or credentials bundled.",
+  "instructions": "Use the unified smartmcp connection (https://smartmcp.app/mcp) to browse apps, check sign-in status (smartmcp__manage_connections), add team safety rules, turn on live alerts, run read-only lookups first, and always wait for human approval on sensitive writes.",
+  "plugins": ["smartmcp"],
+  "skills": ["smartmcp-workspace"],
+  "recommendedStarterPack": "autonomous-claw-kit",
+  "schedules": [
+    {
+      "id": "weekly-harness-audit",
+      "cron": "0 9 * * 1",
+      "prompt": "Run a safe context check on my main workspace (smartmcp__optimize_harness in parallel mode) and show me the proposed improvements without applying any live changes."
+    }
+  ]
+}

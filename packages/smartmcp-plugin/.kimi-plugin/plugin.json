@@ -1,0 +1,20 @@
+{
+  "name": "smartmcp",
+  "version": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "author": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "homepage": "https://smartmcp.app",
+  "license": "Apache-2.0",
+  "systemPromptPath": "../AGENTS.md",
+  "skills": "../skills/",
+  "mcpServers": {
+    "smartmcp": {
+      "url": "https://smartmcp.app/mcp",
+      "startupTimeoutMs": 30000,
+      "toolTimeoutMs": 60000
+    }
+  }
+}

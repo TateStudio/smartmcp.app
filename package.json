@@ -1,0 +1,23 @@
+{
+  "name": "smartmcp-oss",
+  "private": true,
+  "description": "Official open-source SDKs (@smartmcp/sdk, smartmcp), 16-harness plugins, Secret Guard hooks, Agent Skills, installers, and documentation for SmartMCP Cloud.",
+  "license": "Apache-2.0",
+  "homepage": "https://smartmcp.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TateStudio/smartmcp.app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TateStudio/smartmcp.app/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test:sdk-ts": "node --test packages/sdk-ts/src/*.test.ts",
+    "verify:sdk-ts-pack": "node packages/sdk-ts/scripts/verify-pack.mjs",
+    "test:public": "node --test tests/public-smoke.test.mjs",
+    "verify:safety": "node scripts/verify-public-safety.mjs"
+  }
+}

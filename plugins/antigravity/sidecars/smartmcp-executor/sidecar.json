@@ -1,0 +1,7 @@
+{
+  "display_name": "SmartMCP Visible Executor Bridge",
+  "description": "Connects SmartMCP Agent Mediator delegations to visible native Antigravity Desktop conversations via agentapi.",
+  "command": "node",
+  "args": ["executor-sidecar.mjs"],
+  "restart_policy": "on-failure"
+}

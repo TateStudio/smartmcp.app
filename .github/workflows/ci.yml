@@ -1,0 +1,91 @@
+name: Public OSS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-safety-and-plugins:
+    name: Public Safety, Secret Guard & Plugin Smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 26.15.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+
+      - name: Run zero-leak safety and link audit
+        run: node scripts/verify-public-safety.mjs
+
+      - name: Run public plugin & Secret Guard smoke tests
+        run: node --test tests/public-smoke.test.mjs
+
+      - name: Check POSIX shell installer syntax & dry-run
+        run: |
+          set -euo pipefail
+          sh -n installers/install-bridge.sh
+          sh installers/install-bridge.sh --dry-run
+
+      - name: Check Homebrew Formula syntax
+        run: ruby -c Formula/smartmcp-bridge.rb
+
+  sdk-ts:
+    name: TypeScript SDK (@smartmcp/sdk)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 26.15.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+
+      - name: Install TypeScript compiler (outside publishable package)
+        run: npm install --no-save typescript@5.9.3
+
+      - name: Build, typecheck, test, and verify packed @smartmcp/sdk tarball
+        working-directory: packages/sdk-ts
+        run: |
+          set -euo pipefail
+          ../../node_modules/.bin/tsc -p tsconfig.build.json
+          ../../node_modules/.bin/tsc --noEmit
+          node --test src/*.test.ts
+          PATH="$(cd ../.. && pwd)/node_modules/.bin:$PATH" node scripts/verify-pack.mjs
+
+  sdk-py:
+    name: Python SDK (smartmcp)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install build & twine
+        run: python -m pip install --upgrade pip "build>=1.2.2" "twine>=6.1.0"
+
+      - name: Run Python SDK unit tests
+        env:
+          PYTHONPATH: packages/sdk-py
+        run: python -W error::ResourceWarning -m unittest discover -s packages/sdk-py/tests -v
+
+      - name: Build wheel/sdist and validate Metadata 2.4
+        run: |
+          set -euo pipefail
+          python -m build --outdir packages/sdk-py/dist packages/sdk-py
+          python -m twine check --strict packages/sdk-py/dist/*

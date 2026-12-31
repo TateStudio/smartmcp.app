@@ -1,0 +1,31 @@
+---
+title: UTCP 1.0 Read-Only Discovery Manual
+description: Fetch a read-only UTCP 1.0 discovery manual to inspect and call a profile's REST tools from clients that do not speak MCP.
+section: Protocol
+order: 7
+---
+
+# UTCP 1.0 Read-Only Discovery Manual
+
+A **UTCP manual** lists the tools available on a SmartMCP profile along with the plain HTTP endpoints and input schemas needed to call them—ideal for clients and runtimes that do not speak MCP directly.
+
+## Endpoints & Authentication
+
+Fetch the manual using either your profile's slug or its immutable UUID:
+
+- `GET https://smartmcp.app/mcp/{profile_slug}/utcp`
+- `GET https://smartmcp.app/v1/p/{profile_id}/utcp`
+
+Authenticate with `Authorization: Bearer smcp_<tenantHex>_<secret>`, `X-API-Key`, or an OAuth 2.1 Bearer / DPoP JWT carrying `mcp:tools:read` or `api:read`.
+
+```bash
+curl -fsS "https://smartmcp.app/mcp/engineering/utcp" \
+  -H "Authorization: Bearer $SMARTMCP_API_KEY"
+```
+
+## Narrowing & Governance Parity
+
+Inspect `tools[].name`, `inputs`, and `tool_call_template` (`url`, `http_method`, `content_type`, and `auth`) across any connected server on the profile—whether from SmartMCP's **533 audited catalog connectors** or a custom MCP/OpenAPI endpoint.
+
+- **Clean narrowing:** Append `?servers=releases,design` to limit the manual to specific connected servers. Quarantined tools are omitted automatically.
+- **Read-only discovery:** Fetching the manual never executes any tool. Each call requires an authorized execution request (`POST /mcp/{profile_slug}/tools/{name}/call`) evaluated against your profile's schemas, `pinnedSurface`, CEL rules, and human approval gates. [Discovery and calls over REST](./developer-api.md)

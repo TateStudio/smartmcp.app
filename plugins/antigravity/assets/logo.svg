@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>SmartMCP Pilot Light</title>
+  <rect width="256" height="256" rx="46" fill="#74dfc4"/>
+  <g fill="#102e36">
+    <circle cx="128" cy="75" r="41"/>
+    <path d="M23 86L108 135Q128 147 148 135L233 86V143L151 201Q128 217 105 201L23 143Z"/>
+  </g>
+</svg>

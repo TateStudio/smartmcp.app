@@ -1,0 +1,86 @@
+{
+  "name": "@smartmcp/sdk",
+  "version": "1.0.0",
+  "description": "Official zero-dependency TypeScript/JavaScript SDK for SmartMCP Cloud — MCP 2026-07-28, zero-trust tool execution, Connect Links, and drop-in adapters for Vercel AI SDK, OpenAI, Anthropic, Gemini, and LangChain.",
+  "license": "Apache-2.0",
+  "homepage": "https://smartmcp.app/docs/developer-api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TateStudio/smartmcp.app.git",
+    "directory": "packages/sdk-ts"
+  },
+  "bugs": {
+    "url": "https://github.com/TateStudio/smartmcp.app/issues"
+  },
+  "keywords": [
+    "smartmcp",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "vercel-ai-sdk",
+    "openai",
+    "anthropic",
+    "gemini",
+    "langchain",
+    "zero-trust",
+    "oauth"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vercel": {
+      "types": "./dist/adapters/vercel.d.ts",
+      "import": "./dist/adapters/vercel.js",
+      "default": "./dist/adapters/vercel.js"
+    },
+    "./openai": {
+      "types": "./dist/adapters/openai.d.ts",
+      "import": "./dist/adapters/openai.js",
+      "default": "./dist/adapters/openai.js"
+    },
+    "./anthropic": {
+      "types": "./dist/adapters/anthropic.d.ts",
+      "import": "./dist/adapters/anthropic.js",
+      "default": "./dist/adapters/anthropic.js"
+    },
+    "./gemini": {
+      "types": "./dist/adapters/gemini.d.ts",
+      "import": "./dist/adapters/gemini.js",
+      "default": "./dist/adapters/gemini.js"
+    },
+    "./langchain": {
+      "types": "./dist/adapters/langchain.d.ts",
+      "import": "./dist/adapters/langchain.js",
+      "default": "./dist/adapters/langchain.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.build.json && node --test src/index.test.ts",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "prepublishOnly": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

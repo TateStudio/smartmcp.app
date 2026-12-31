@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "smartmcp": {
+      "serverUrl": "https://smartmcp.app/mcp"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+name: smartmcp
+version: "2026.12.1"
+description: "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls."
+author: "SmartMCP Cloud"
+homepage: "https://smartmcp.app"
+license: "Apache-2.0"
+entry_point: "__init__.py"
+config_template: "config.yaml"
+skills_dir: "./skills"
+provides_hooks:
+  - pre_llm_call
+  - pre_gateway_dispatch
+  - pre_tool_call

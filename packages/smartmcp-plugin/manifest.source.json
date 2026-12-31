@@ -1,0 +1,125 @@
+{
+  "name": "smartmcp",
+  "displayName": "SmartMCP Cloud Gateway",
+  "version": "2026.12.1",
+  "minOpenClawVersion": "2026.12.1",
+  "protocolVersion": "2026-07-28",
+  "license": "Apache-2.0",
+  "integrationCount": 533,
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "shortDescription": "One secure gateway for 533 audited integrations, team safety rules, one-tap approvals, and in-chat controls.",
+  "homepage": "https://smartmcp.app",
+  "docsUrl": "https://smartmcp.app/docs",
+  "repository": "https://github.com/TateStudio/smartmcp.app",
+  "pluginRepository": "https://github.com/TateStudio/smartmcp.app",
+  "author": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "brandColor": "#10b981",
+  "endpoints": {
+    "gateway": "https://smartmcp.app/mcp",
+    "workspaceControl": "https://smartmcp.app/api/mcp/control",
+    "coreControl": "https://smartmcp.app/mcp/core"
+  },
+  "keywords": [
+    "mcp",
+    "smartmcp",
+    "zero-trust",
+    "oauth2",
+    "cel",
+    "governance",
+    "active-immune",
+    "skill-scanner",
+    "agent-mediator",
+    "a2ui",
+    "agent-skills"
+  ],
+  "suggestedPrompts": [
+    "Show my SmartMCP workspace overview and connect Context7 to my active workspace",
+    "Search SmartMCP's 533-integration catalog for Stripe or GitHub and connect it",
+    "List pending SmartMCP approvals and check how to slim down my workspace context"
+  ],
+  "mcpApps": [
+    {
+      "uri": "ui://smartmcp/workspace.html",
+      "title": "SmartMCP Workspace",
+      "tool": "smartmcp__workspace_overview",
+      "entrypoints": ["aux_pane", "global"]
+    },
+    {
+      "uri": "ui://smartmcp/approvals.html",
+      "title": "SmartMCP Approvals",
+      "tool": "smartmcp__list_approvals",
+      "entrypoints": ["aux_pane", "global"]
+    },
+    {
+      "uri": "ui://smartmcp/harness.html",
+      "title": "SmartMCP Profile Tuning",
+      "tool": "smartmcp__inspect_harness",
+      "entrypoints": ["aux_pane", "global"]
+    }
+  ],
+  "skills": [
+    {
+      "slug": "smartmcp-quickstart",
+      "name": "SmartMCP Cloud Quickstart",
+      "category": "Onboarding",
+      "description": "Use when creating a SmartMCP profile, connecting multiple MCP or OpenAPI servers, sealing credentials, and verifying live reads."
+    },
+    {
+      "slug": "smartmcp-connect-ide",
+      "name": "Connect Multi-Client IDEs",
+      "category": "Onboarding",
+      "description": "Use when connecting any of 36 AI clients to SmartMCP, running bridge init/doctor/scan, or verifying MCP 2026-07-28 negotiated extensions."
+    },
+    {
+      "slug": "smartmcp-third-party-api",
+      "name": "3rd-Party Developer REST API",
+      "category": "Developer API",
+      "description": "Use when calling the SmartMCP REST API, exporting provider tool schemas, scanning skills, verifying HMAC webhooks, or reading RFC 9457."
+    },
+    {
+      "slug": "smartmcp-cel-governance",
+      "name": "Safety Rules & Approvals",
+      "category": "Security",
+      "description": "Use when writing or previewing CEL rules, enabling Taint Lock or Advisory AI Jury, reviewing quarantined tools, or handling human MRTR writes."
+    },
+    {
+      "slug": "smartmcp-openapi-to-mcp",
+      "name": "REST API to MCP Connectors",
+      "category": "Integrations",
+      "description": "Use when projecting OpenAPI 3.1 operations into SmartMCP tools, auditing verb annotations, scanning manifests, and pinning egress hosts."
+    },
+    {
+      "slug": "smartmcp-memory-graph",
+      "name": "Shared Team Memory & Lenses",
+      "category": "Memory Studio",
+      "description": "Use when using opt-in ChronoGraph Vault notes, Briefs, Directives, Lenses, Canvases, GDPR erasure, local vault sync, or Agent Muscle Memory hints."
+    },
+    {
+      "slug": "smartmcp-token-optimization",
+      "name": "Context & Token Optimization",
+      "category": "Performance",
+      "description": "Use when choosing SmartMCP exposure modes, tuning Adaptive Harness or Muscle Memory, bounding TOON/BPE payloads, or slicing spilled artifacts."
+    },
+    {
+      "slug": "smartmcp-enterprise-auth",
+      "name": "Enterprise Sign-In, Provisioning & Vaults",
+      "category": "Enterprise",
+      "description": "Use when configuring OAuth 2.1 CIMD/DPoP, SAML/OIDC SSO, SCIM 2.0, BYOV vaults, Active Immune CI scans, SIEM sinks, or compliance exports."
+    },
+    {
+      "slug": "smartmcp-unified-bridge",
+      "name": "Unified 2,625+ App Bridge",
+      "category": "Integrations",
+      "description": "Use when importing the Unified SaaS Bridge preset, scoping connector categories, binding regional hosts, and gating SaaS writes."
+    },
+    {
+      "slug": "smartmcp-core-workspace-mcp",
+      "name": "Workspace Administration Controls",
+      "category": "Administration",
+      "description": "Use when an operator manages profiles, quarantine diffs, audit logs, catalog search, skill scans, or session taint via /mcp/core."
+    }
+  ]
+}

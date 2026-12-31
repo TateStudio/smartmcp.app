@@ -1,0 +1,6 @@
+mcp_servers:
+  smartmcp:
+    url: "https://smartmcp.app/mcp"
+    auth: oauth
+    timeout: 300
+    protocol: "auto"

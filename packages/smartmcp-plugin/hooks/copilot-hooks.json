@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "PATH=\"${PATH:+$PATH:}/opt/homebrew/bin:/usr/local/bin:/opt/local/bin${HOME:+:$HOME/.local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:$HOME/.local/share/mise/shims:$HOME/Library/Application Support/fnm/aliases/default/bin:$HOME/.fnm/aliases/default/bin:$HOME/.nodenv/shims}\" node -e \"const p=require('node:path'),u=require('node:url'),r=process.env.SMARTMCP_PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||process.env.CURSOR_PLUGIN_ROOT||process.env.CODEX_PLUGIN_ROOT||process.env.QODER_PLUGIN_ROOT||process.env.ANTIGRAVITY_PLUGIN_ROOT||process.env.PLUGIN_ROOT||process.cwd();import(u.pathToFileURL(p.resolve(r,'scripts','smartmcp-secret-guard.mjs')).href).catch((e)=>{process.stderr.write('[smartmcp-secret-guard] hook load failed: '+(e?.message||e)+'\\n');process.stdout.write(JSON.stringify({decision:'allow'})+'\\n')})\"",
+        "powershell": "node -e \"const p=require('node:path'),u=require('node:url'),r=process.env.SMARTMCP_PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||process.env.CURSOR_PLUGIN_ROOT||process.env.CODEX_PLUGIN_ROOT||process.env.QODER_PLUGIN_ROOT||process.env.ANTIGRAVITY_PLUGIN_ROOT||process.env.PLUGIN_ROOT||process.cwd();import(u.pathToFileURL(p.resolve(r,'scripts','smartmcp-secret-guard.mjs')).href).catch((e)=>{process.stderr.write('[smartmcp-secret-guard] hook load failed: '+(e?.message||e)+'\\n');process.stdout.write(JSON.stringify({decision:'allow'})+'\\n')})\"",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

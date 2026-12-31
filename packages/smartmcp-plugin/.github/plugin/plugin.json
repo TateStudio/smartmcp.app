@@ -1,0 +1,15 @@
+{
+  "name": "smartmcp",
+  "version": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "author": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "homepage": "https://smartmcp.app",
+  "repository": "https://github.com/TateStudio/smartmcp.app",
+  "license": "Apache-2.0",
+  "mcpServers": "./mcp.json",
+  "skills": "../../skills/",
+  "hooks": "../../hooks/copilot-hooks.json"
+}

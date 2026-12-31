@@ -1,0 +1,11 @@
+{
+  "name": "smartmcp",
+  "version": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "smartmcp": {
+      "httpUrl": "https://smartmcp.app/mcp"
+    }
+  }
+}

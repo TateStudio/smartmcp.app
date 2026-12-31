@@ -1,0 +1,42 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "smartmcp",
+  "owner": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "metadata": {
+    "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+    "version": "2026.12.1",
+    "homepage": "https://smartmcp.app",
+    "docs": "https://smartmcp.app/docs"
+  },
+  "plugins": [
+    {
+      "name": "smartmcp",
+      "source": "./",
+      "version": "2026.12.1",
+      "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+      "skills": [
+        "./skills/smartmcp-quickstart",
+        "./skills/smartmcp-connect-ide",
+        "./skills/smartmcp-third-party-api",
+        "./skills/smartmcp-cel-governance",
+        "./skills/smartmcp-openapi-to-mcp",
+        "./skills/smartmcp-memory-graph",
+        "./skills/smartmcp-token-optimization",
+        "./skills/smartmcp-enterprise-auth",
+        "./skills/smartmcp-unified-bridge",
+        "./skills/smartmcp-core-workspace-mcp",
+        "./skills/smartmcp-workspace"
+      ],
+      "mcpServers": {
+        "smartmcp": {
+          "type": "http",
+          "url": "https://smartmcp.app/mcp"
+        }
+      },
+      "hooks": "./.claude-plugin/hooks/hooks.json"
+    }
+  ]
+}

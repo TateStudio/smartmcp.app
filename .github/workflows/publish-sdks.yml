@@ -1,0 +1,207 @@
+name: Publish SmartMCP SDKs
+
+on:
+  push:
+    tags:
+      - "sdk-ts-v*"
+      - "sdk-py-v*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "SDK package(s) to verify or publish"
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - npm
+          - pypi
+      pypi_repository:
+        description: "PyPI target index (ignored when dry_run=true)"
+        type: choice
+        required: true
+        default: pypi
+        options:
+          - pypi
+          - testpypi
+      dry_run:
+        description: "Verify build, tests, and package artifacts without publishing"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-npm:
+    name: Build & Verify @smartmcp/sdk tarball
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/sdk-ts-v')) ||
+      (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'npm'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 26.15.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+
+      - name: Verify tag version parity
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" == sdk-ts-v* ]]; then
+            TAG_VER="${REF_NAME#sdk-ts-v}"
+            PKG_VER="$(node -p "JSON.parse(require('node:fs').readFileSync('packages/sdk-ts/package.json','utf8')).version")"
+            if [[ "$TAG_VER" != "$PKG_VER" ]]; then
+              echo "ERROR: tag version '$TAG_VER' != packages/sdk-ts/package.json version '$PKG_VER'"
+              exit 1
+            fi
+          fi
+
+      - name: Install TypeScript compiler (outside publishable package)
+        run: npm install --no-save typescript@5.9.3
+
+      - name: Build, typecheck, test, and verify packed @smartmcp/sdk tarball
+        working-directory: packages/sdk-ts
+        run: |
+          set -euo pipefail
+          ../../node_modules/.bin/tsc -p tsconfig.build.json
+          ../../node_modules/.bin/tsc --noEmit
+          node --test src/*.test.ts
+          PATH="$(cd ../.. && pwd)/node_modules/.bin:$PATH" node scripts/verify-pack.mjs
+
+      - name: Pack verified npm tarball artifact
+        working-directory: packages/sdk-ts
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/npm-dist && mkdir -p /tmp/npm-dist
+          npm pack --pack-destination /tmp/npm-dist
+
+      - name: Upload verified npm tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smartmcp-sdk-npm-tarball
+          path: /tmp/npm-dist/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-npm:
+    name: Publish @smartmcp/sdk (npm OIDC Trusted Publishing)
+    needs: [build-npm]
+    if: github.event_name == 'push' || !inputs.dry_run
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@smartmcp/sdk
+    steps:
+      - name: Set up Node.js 26.15.0 (npm >= 11.5.1 native OIDC)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Download verified npm tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smartmcp-sdk-npm-tarball
+          path: dist-npm
+
+      - name: Publish @smartmcp/sdk via OIDC Trusted Publishing + Sigstore provenance
+        run: |
+          set -euo pipefail
+          TARBALL="$(ls dist-npm/*.tgz | head -n 1)"
+          test -f "$TARBALL"
+          npm publish "$TARBALL" --provenance --access public
+
+  build-pypi:
+    name: Build & Verify smartmcp wheel and sdist
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/sdk-py-v')) ||
+      (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'pypi'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Verify tag version parity
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" == sdk-py-v* ]]; then
+            TAG_VER="${REF_NAME#sdk-py-v}"
+            PKG_VER="$(python -c "import tomllib; print(tomllib.load(open('packages/sdk-py/pyproject.toml', 'rb'))['project']['version'])")"
+            if [[ "$TAG_VER" != "$PKG_VER" ]]; then
+              echo "ERROR: tag version '$TAG_VER' != packages/sdk-py/pyproject.toml version '$PKG_VER'"
+              exit 1
+            fi
+          fi
+
+      - name: Install build & twine
+        run: python -m pip install --upgrade pip "build>=1.2.2" "twine>=6.1.0"
+
+      - name: Run smartmcp Python SDK unit tests
+        env:
+          PYTHONPATH: packages/sdk-py
+        run: python -W error::ResourceWarning -m unittest discover -s packages/sdk-py/tests -v
+
+      - name: Build wheel and sdist & validate Metadata 2.4
+        run: |
+          set -euo pipefail
+          rm -rf packages/sdk-py/dist
+          python -m build --outdir packages/sdk-py/dist packages/sdk-py
+          python -m twine check --strict packages/sdk-py/dist/*
+
+      - name: Upload verified Python distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smartmcp-sdk-pypi-distributions
+          path: packages/sdk-py/dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-pypi:
+    name: Publish smartmcp (PyPI OIDC + PEP 740 Attestations)
+    needs: [build-pypi]
+    if: github.event_name == 'push' || !inputs.dry_run
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.pypi_repository == 'testpypi' && 'testpypi' || 'pypi' }}
+      url: ${{ github.event_name == 'workflow_dispatch' && inputs.pypi_repository == 'testpypi' && 'https://test.pypi.org/p/smartmcp' || 'https://pypi.org/p/smartmcp' }}
+    steps:
+      - name: Download verified Python distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smartmcp-sdk-pypi-distributions
+          path: dist-pypi
+
+      - name: Publish smartmcp via PyPI OIDC Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: dist-pypi
+          repository-url: ${{ github.event_name == 'workflow_dispatch' && inputs.pypi_repository == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}

@@ -1,0 +1,29 @@
+# Environment & Secrets (NEVER commit credentials, keys, or tokens)
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+
+# Node / TypeScript
+node_modules/
+packages/sdk-ts/dist/
+*.tsbuildinfo
+*.tgz
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+packages/sdk-py/dist/
+*.egg-info/
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/

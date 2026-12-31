@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "smartmcp": {
+      "type": "http",
+      "url": "https://smartmcp.app/mcp",
+      "timeout": 60000
+    }
+  }
+}

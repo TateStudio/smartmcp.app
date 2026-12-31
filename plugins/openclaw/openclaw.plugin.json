@@ -1,0 +1,43 @@
+{
+  "id": "smartmcp",
+  "name": "SmartMCP Cloud Gateway",
+  "version": "2026.12.1",
+  "minOpenClawVersion": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "homepage": "https://smartmcp.app",
+  "repository": "https://github.com/TateStudio/smartmcp.app",
+  "license": "Apache-2.0",
+  "capabilities": {
+    "mcpServers": true,
+    "skills": true,
+    "templates": true,
+    "codeMode": true,
+    "onDemandToolSearch": true
+  },
+  "mcpServers": {
+    "smartmcp": {
+      "transport": "streamable-http",
+      "url": "https://smartmcp.app/mcp",
+      "auth": "oauth",
+      "requestTimeoutMs": 30000,
+      "connectionTimeoutMs": 10000
+    }
+  },
+  "skills": ["./skills/smartmcp-workspace/SKILL.md"],
+  "templates": ["./templates/smartmcp-starter/CLAW.md"],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "profileSlug": {
+        "type": "string",
+        "description": "Optional SmartMCP workspace slug (uses your workspace's primary profile by default)"
+      },
+      "hideSensitive": {
+        "type": "boolean",
+        "default": true,
+        "description": "Automatically hide leaked secrets and private data in tool responses"
+      }
+    },
+    "additionalProperties": false
+  }
+}

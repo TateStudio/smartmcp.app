@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "smartmcp",
+  "displayName": "SmartMCP Cloud Gateway",
+  "version": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show my SmartMCP workspace overview and connect Context7 to my active workspace",
+    "Search SmartMCP's 533-integration catalog for Stripe or GitHub and connect it",
+    "List pending SmartMCP approvals and check how to slim down my workspace context"
+  ],
+  "author": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "homepage": "https://smartmcp.app",
+  "repository": "https://github.com/TateStudio/smartmcp.app"
+}

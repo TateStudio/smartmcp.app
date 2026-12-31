@@ -1,0 +1,27 @@
+{
+  "name": "smartmcp",
+  "version": "2026.12.1",
+  "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+  "author": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "homepage": "https://smartmcp.app",
+  "repository": "https://github.com/TateStudio/smartmcp.app",
+  "license": "Apache-2.0",
+  "interface": {
+    "displayName": "SmartMCP Cloud Gateway",
+    "shortDescription": "One secure gateway for 533 audited integrations, team safety rules, one-tap approvals, and in-chat controls.",
+    "longDescription": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls.",
+    "developerName": "SmartMCP Cloud",
+    "category": "Developer Tools",
+    "capabilities": ["mcp", "skills", "hooks"],
+    "websiteURL": "https://smartmcp.app",
+    "defaultPrompt": "Show my SmartMCP workspace overview and connect Context7 to my active workspace",
+    "brandColor": "#10b981",
+    "logo": "./assets/logo.svg"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/claude-codex-hooks.json"
+}

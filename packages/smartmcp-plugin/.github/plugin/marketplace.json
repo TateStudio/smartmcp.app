@@ -1,0 +1,15 @@
+{
+  "name": "smartmcp",
+  "owner": {
+    "name": "SmartMCP Cloud",
+    "url": "https://smartmcp.app"
+  },
+  "plugins": [
+    {
+      "name": "smartmcp",
+      "source": "./.github/plugin",
+      "version": "2026.12.1",
+      "description": "One secure gateway for 533 audited integrations — browser sign-in, encrypted vault, team safety rules, one-tap approvals, and in-chat controls."
+    }
+  ]
+}
