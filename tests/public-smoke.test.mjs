@@ -18,6 +18,7 @@ test("public repository contains required root docs, license, 12 guides, and 10 
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "CHANGELOG.md",
+    "server.json",
     "docs/README.md",
     "skills/README.md",
     "packages/sdk-ts/LICENSE",

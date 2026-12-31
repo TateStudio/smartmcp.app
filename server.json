@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.smartmcp/gateway",
+  "title": "SmartMCP Cloud Gateway",
+  "description": "Unified MCP 2026-07-28 gateway for 533+ tools with Vault credentials, CEL rules & approvals.",
+  "version": "1.0.0",
+  "websiteUrl": "https://smartmcp.app/",
+  "repository": {
+    "url": "https://github.com/TateStudio/smartmcp.app",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://smartmcp.app/mcp"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "category": "gateway",
+      "serverCardUrl": "https://smartmcp.app/.well-known/mcp/server-card.json",
+      "apiCatalogUrl": "https://smartmcp.app/.well-known/api-catalog",
+      "searchEndpoint": "https://smartmcp.app/api/integrations/search",
+      "nlwebAskUrl": "https://smartmcp.app/ask",
+      "llmsTxtUrl": "https://smartmcp.app/llms.txt"
+    }
+  }
+}
