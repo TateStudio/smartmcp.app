@@ -8,8 +8,8 @@
   },
   "homepage": "https://smartmcp.app",
   "license": "Apache-2.0",
-  "systemPromptPath": "../AGENTS.md",
-  "skills": "../skills/",
+  "systemPromptPath": "./AGENTS.md",
+  "skills": "./skills/",
   "mcpServers": {
     "smartmcp": {
       "url": "https://smartmcp.app/mcp",

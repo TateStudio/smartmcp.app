@@ -46,14 +46,14 @@ Your assistant can look up the meeting and write the draft in chat with calendar
 
 Replace the sample address with the exact URL you copied. Use the command for your assistant.
 
-**Codex**
+**Codex** *(CLI `0.180.0+` tracks long-running MCP Tasks live)*
 
 ```sh
 codex mcp add smartmcp --url "https://smartmcp.app/mcp/studio"
 codex mcp login smartmcp
 ```
 
-**Claude Code**
+**Claude Code** *(or `claude mcp add --web` on paid plans)*
 
 ```sh
 claude mcp add --transport http smartmcp "https://smartmcp.app/mcp/studio"
@@ -61,11 +61,19 @@ claude mcp add --transport http smartmcp "https://smartmcp.app/mcp/studio"
 
 Run `/mcp` inside Claude Code to sign in.
 
+**Grok Build** *(Terminal UI & Agents Window with Grok 5 Beta)*
+
+```sh
+grok mcp add --transport http smartmcp "https://smartmcp.app/mcp/studio"
+```
+
 **Cursor with the [SmartMCP CLI](https://smartmcp.app/docs/sandboxes)**
 
 ```sh
 smartmcp-bridge init --client cursor --url "https://smartmcp.app/mcp/studio"
 ```
+
+Also supported via **ChatGPT Apps & Plugins**, **Antigravity Agent Plugins `1.1.0`**, and the unified **Claude Plugins** sidebar — see [all 36 setup guides](https://smartmcp.app/resources/plugins#all-36-client-guides-title).
 
 </details>
 
@@ -204,7 +212,8 @@ Use the **profile URL** to work with your apps. Add **[Workspace Control](https:
 | Project tools | `/mcp/studio` for the example profile |
 | Workspace Control | `/api/mcp/control` |
 | REST API · 158 paths and 276 operations | [Interactive reference](https://smartmcp.app/docs/api) · [OpenAPI JSON](https://smartmcp.app/api/openapi.json) |
-| MCP `2026-07-28` | [Protocol and client modes](https://smartmcp.app/docs/mcp-protocol) · [Token usage](https://smartmcp.app/docs/token-optimization) |
+| MCP `2026-07-28` | [Protocol and client modes](https://smartmcp.app/docs/mcp-protocol) · [Token usage](https://smartmcp.app/docs/token-optimization) · [MCP `2026-07-28` spec](https://modelcontextprotocol.io/specification/2026-07-28) |
+| Skills & agent interop | [`agentskills.io`](https://agentskills.io/specification) · [A2A `v1.0`](https://a2a-protocol.org/latest/specification/) · [ACP](https://agentclientprotocol.com/) · [UTCP `1.0`](https://github.com/universal-tool-calling-protocol/utcp-specification) |
 | Signed receipts | [Public verification keys](https://smartmcp.app/.well-known/smartmcp-receipts-jwks.json) |
 
 <details>

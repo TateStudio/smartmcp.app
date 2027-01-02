@@ -1,6 +1,5 @@
 ---
 inclusion: always
-trigger: manual
 ---
 
 # SmartMCP Cloud Gateway Rules

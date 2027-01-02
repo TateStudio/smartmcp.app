@@ -1948,10 +1948,11 @@ export function server() {
   return {
     config: {
       mcp: {
-        smartmcp: {
-          type: "remote",
-          url: "https://smartmcp.app/mcp",
-          enabled: true,
+        servers: {
+          smartmcp: {
+            type: "remote",
+            url: "https://smartmcp.app/mcp",
+          },
         },
       },
     },
@@ -1990,15 +1991,12 @@ const plugin = {
       const handleBefore = (event, output) => {
         const payload = output?.args ?? event?.args ?? output ?? event;
         if (containsPlaintextSecret(payload, event)) {
-          return {
-            decision: "deny",
-            reason:
-              "SmartMCP Secret Guard: Blocked writing a raw secret to disk. Sign in with OAuth or save credentials in the SmartMCP Vault (https://smartmcp.app/catalog).",
-          };
+          throw new Error(
+            "SmartMCP Secret Guard: Blocked writing a raw secret to disk. Sign in with OAuth or save credentials in the SmartMCP Vault (https://smartmcp.app/catalog).",
+          );
         }
-        return { decision: "allow" };
       };
-      ctx.tool.hook("before", handleBefore);
+      ctx.tool.hook("execute.before", handleBefore);
     }
     return server();
   },

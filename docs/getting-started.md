@@ -42,11 +42,14 @@ Attach the profile URL once in your AI client and run one read-only prompt (for 
 - **Claude Code:**
   ```bash
   claude mcp add --transport http smartmcp "https://smartmcp.app/mcp/engineering"
+  # Or on paid plans, register directly as a web connector:
+  # claude mcp add --web smartmcp "https://smartmcp.app/mcp/engineering"
   # Then run /mcp inside Claude Code to sign in with OAuth
   ```
-- **Claude.ai (Web & Desktop):** Open **Settings → Connectors → Add custom connector**, set **Name** to `SmartMCP`, paste `https://smartmcp.app/mcp/engineering`, and click **Connect** to sign in with OAuth ([full Claude guide](https://smartmcp.app/connect/claude)).
+- **Claude.ai (Web & Desktop):** Open **Settings → Connectors → Add custom connector** (or the unified **Plugins** sidebar on updated workspaces), set **Name** to `SmartMCP`, paste `https://smartmcp.app/mcp/engineering`, and click **Connect** to sign in with OAuth ([full Claude guide](https://smartmcp.app/connect/claude)).
 - **Cursor:** Use the **Add to Cursor** 1-click button on the [Cursor setup guide](https://smartmcp.app/connect/cursor), or run `smartmcp-bridge init --client cursor --url "https://smartmcp.app/mcp/engineering"`.
-- **ChatGPT:** Open **Settings → Apps & Connectors → Advanced → Developer Mode**, click **Create Connector**, paste `https://smartmcp.app/mcp/engineering`, and choose **OAuth** ([full ChatGPT guide](https://smartmcp.app/connect/chatgpt)).
+- **ChatGPT:** Open **Apps & Plugins** (**ChatGPT Plugins → + → Add custom MCP server → Create as a plugin**, or **Settings → Apps & Connectors → Advanced → Developer Mode** when testing unpublished custom remote MCP servers), paste `https://smartmcp.app/mcp/engineering`, and choose **OAuth** ([full ChatGPT guide](https://smartmcp.app/connect/chatgpt)).
+- **Grok Build & Agents Window (Grok 5 Beta):** Run `grok mcp add --transport http smartmcp "https://smartmcp.app/mcp/engineering"` for Terminal UI (`~/.grok/config.toml`), or configure `mcp.json` in **Agents Window** with Grok 5 Beta ([full Grok guide](https://smartmcp.app/connect/grok)).
 
 SmartMCP ships **36 dedicated `/connect/[client]` setup guides** across **36 supported AI clients** — browse all of them on [Plugins & Chat Control](https://smartmcp.app/resources/plugins).
 
@@ -126,10 +129,11 @@ SmartMCP derives every server's readiness through **`deriveConnectionLifecycle`*
 
 Install the **Universal Plugin Bundle (`v2026.12.1`)** across **16 harnesses** from [Plugins & Chat Control](https://smartmcp.app/resources/plugins). Bundled plugins wire up Workspace Control and include local **Secret Guard** hooks that stop accidental raw API keys or private keys from being written into files or prompts:
 
-- **Claude Code & Claude Desktop:** `claude mcp add --transport http smartmcp "https://smartmcp.app/mcp"` or `/plugin marketplace add https://smartmcp.app/.claude-plugin/marketplace.json` ([Claude guide](https://smartmcp.app/connect/claude) · [Claude Desktop](https://smartmcp.app/connect/claude-desktop))
+- **Claude Code & Claude Desktop:** `claude mcp add --transport http smartmcp "https://smartmcp.app/mcp"` (or `claude mcp add --web` on paid plans), `/plugin marketplace add https://smartmcp.app/.claude-plugin/marketplace.json`, or the unified **Plugins** page ([Claude guide](https://smartmcp.app/connect/claude) · [Claude Desktop](https://smartmcp.app/connect/claude-desktop))
 - **Cursor:** 1-click **Add to Cursor**, `/plugins/cursor`, or `smartmcp-bridge init --client cursor --url "https://smartmcp.app/mcp"` ([Cursor guide](https://smartmcp.app/connect/cursor))
-- **Google Antigravity:** `agy plugin install` with `/plugins/antigravity`, or `agy mcp add --type http smartmcp "https://smartmcp.app/mcp"` ([Antigravity guide](https://smartmcp.app/connect/antigravity) · [Python SDK](https://smartmcp.app/connect/antigravity-sdk))
-- **ChatGPT & OpenAI Codex:** `/plugins/chatgpt`, `/plugins/codex`, or `~/.codex/config.toml` ([ChatGPT guide](https://smartmcp.app/connect/chatgpt) · [Codex guide](https://smartmcp.app/connect/codex))
+- **Google Antigravity (Agent Plugins `1.1.0`):** `agy plugin install` with `/plugins/antigravity` (supports `agy plugin validate`, `PLUGIN_ROOT`/`PLUGIN_DATA` hooks, and Remote Agents / Web App sync), or `agy mcp add --type http smartmcp "https://smartmcp.app/mcp"` ([Antigravity guide](https://smartmcp.app/connect/antigravity) · [Python SDK](https://smartmcp.app/connect/antigravity-sdk))
+- **ChatGPT & OpenAI Codex (`0.180.0+`):** Unified **Apps & Plugins** (`/plugins/chatgpt`, `/plugins/codex`, or `~/.codex/config.toml`; Codex CLI `0.180.0` natively tracks long-running MCP Tasks with live progress) ([ChatGPT guide](https://smartmcp.app/connect/chatgpt) · [Codex guide](https://smartmcp.app/connect/codex))
+- **Grok Build & Agents Window (Grok 5 Beta):** `grok mcp add --transport http smartmcp "https://smartmcp.app/mcp"`, `grok mcp doctor smartmcp`, or Agents Window `mcp.json` ([Grok guide](https://smartmcp.app/connect/grok))
 - **All detected editors at once:** `smartmcp-bridge init --client all --url "https://smartmcp.app/mcp" --skills --rules` (supports Kimi Code, Qwen Code, Muse Code, Devin, Factory Droid, Augment, Qoder, Pi, Kiro, OpenClaw, Hermes, Grok, Copilot, Gemini CLI, Goose, Perplexity, and more — browse all **36 guides** on [Plugins & Chat Control](https://smartmcp.app/resources/plugins)).
 
 For custom apps and backend agents, install `@smartmcp/sdk` (TypeScript) or `smartmcp` (Python).

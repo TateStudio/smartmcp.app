@@ -890,6 +890,7 @@ function detectHost(evt) {
   if (
     process.env.CLAUDE_PLUGIN_ROOT ||
     process.env.CODEX_PLUGIN_ROOT ||
+    process.env.GROK_PLUGIN_ROOT ||
     process.env.CODEBUDDY_PLUGIN_ROOT ||
     process.env.QODER_SESSION_ID ||
     process.env.QODER_PLUGIN_ROOT

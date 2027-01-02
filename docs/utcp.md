@@ -7,7 +7,7 @@ order: 7
 
 # UTCP 1.0 Read-Only Discovery Manual
 
-A **UTCP manual** lists the tools available on a SmartMCP profile along with the plain HTTP endpoints and input schemas needed to call them—ideal for clients and runtimes that do not speak MCP directly.
+A **[UTCP `1.0` manual](https://github.com/universal-tool-calling-protocol/utcp-specification)** lists the tools available on a SmartMCP profile along with the plain HTTP endpoints and input schemas needed to call them—ideal for clients and runtimes that do not speak [MCP `2026-07-28`](https://modelcontextprotocol.io/specification/2026-07-28) directly.
 
 ## Endpoints & Authentication
 

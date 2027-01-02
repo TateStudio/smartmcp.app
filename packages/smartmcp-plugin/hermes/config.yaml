@@ -3,4 +3,4 @@ mcp_servers:
     url: "https://smartmcp.app/mcp"
     auth: oauth
     timeout: 300
-    protocol: "auto"
+    # Optional deferred schema cache: lazy: true

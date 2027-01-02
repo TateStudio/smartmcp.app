@@ -1,7 +1,3 @@
----
-trigger: manual
----
-
 # SmartMCP Cloud Gateway Rules
 
 Use one unified OAuth 2.1 endpoint (`https://smartmcp.app/mcp` or `/mcp/{slug}`) for tools, all 28 `smartmcp__*` controls, side panels (`ui://smartmcp/*.html`), agents and opt-in ChronoGraph Vault memory (`https://smartmcp.app/api/mcp/control` stays available standalone). Authorized operators use `/mcp/core`. Inspect the current tool list and schema. Never switch identities or assume equal permissions.

@@ -17,7 +17,7 @@ Import multiple MCP servers at once via `POST /api/v1/servers/import` (using `pr
 
 - **Base URL:** `https://smartmcp.app`
 - **REST API (`/api/v1/*`):** `Authorization: Bearer smcp_<tenantHex>_<secret>` or `X-API-Key: smcp_...`
-- **MCP Endpoints (`/mcp/{slug}`, `/api/mcp/control`, `/mcp/core`):** OAuth 2.1 + PKCE + optional RFC 9449 DPoP (`/.well-known/oauth-protected-resource/{*path}`) or `Bearer smcp_...`. Calling bare `/mcp` on a multi-profile workspace without a default profile returns `403` directing you to `/mcp/{slug}` or marking a default profile.
+- **MCP Endpoints (`/mcp/{slug}`, `/api/mcp/control`, `/mcp/core`):** [MCP `2026-07-28`](https://modelcontextprotocol.io/specification/2026-07-28) over Streamable HTTP with [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) + PKCE, [RFC 9728 PRM](https://datatracker.ietf.org/doc/rfc9728/) (`/.well-known/oauth-protected-resource/{*path}`), [RFC 8707 Resource Indicators](https://datatracker.ietf.org/doc/rfc8707/), [CIMD `draft-03`](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) (`client_id_metadata_document_supported`), and optional [RFC 9449 DPoP](https://datatracker.ietf.org/doc/rfc9449/) — or `Bearer smcp_...`. Calling bare `/mcp` on a multi-profile workspace without a default profile returns `403` directing you to `/mcp/{slug}` or marking a default profile.
 - **Discovery & Plugins:** Universal Plugin Bundle `v2026.12.1` (`/plugins/*`, `/.claude-plugin/marketplace.json`), `/.well-known/agent-card.json`, `/.well-known/skills/index.json`, and `API-Version: 2026-11-01`.
 - **SCIM 2.0 Provisioning:** `Authorization: Bearer <scim_token>`
 

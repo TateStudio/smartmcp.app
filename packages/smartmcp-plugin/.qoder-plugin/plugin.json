@@ -11,6 +11,5 @@
   "license": "Apache-2.0",
   "mcpServers": "./.qoder-plugin/mcp.json",
   "skills": "./skills/",
-  "rules": "./.qoder/rules/",
   "hooks": "./hooks/qoder-hooks.json"
 }

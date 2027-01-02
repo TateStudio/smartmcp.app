@@ -26,7 +26,7 @@ All endpoints are served over HTTPS on `https://smartmcp.app`:
 | **REST Tool Execution** | `/mcp/{profile_slug}/tools` | Plain HTTP discovery & tool calls for non-MCP clients |
 | **Read-Only UTCP Manual** | `/mcp/{profile_slug}/utcp` | Machine-readable tool discovery manual for UTCP clients |
 | **Universal Plugin Bundle** | `/plugins/*`, `/.claude-plugin/marketplace.json` | One-click setup bundles for **16** assistant harnesses (`v2026.12.1`) |
-| **Public Discovery Feeds** | `/api/openapi.json`, `/.well-known/skills/index.json`, `/.well-known/agent-card.json`, `/.well-known/smartmcp-receipts-jwks.json` | OpenAPI 3.1 reference, Skills index, Agent Card, and offline Ed25519 receipt verification keys |
+| **Public Discovery Feeds** | `/api/openapi.json`, `/.well-known/skills/index.json`, `/.well-known/agent-card.json`, `/.well-known/smartmcp-receipts-jwks.json` | OpenAPI 3.1 reference, [`agentskills.io`](https://agentskills.io/specification) Skills index, [A2A `v1.0`](https://a2a-protocol.org/latest/specification/) Agent Card, and offline Ed25519 receipt verification keys |
 
 > If your workspace has multiple profiles and none is marked as the default, calling bare `/mcp` returns a clear `403` asking you to use `/mcp/{slug}` or mark one profile as default in [Profiles](https://smartmcp.app/profiles). Profile slugs `core`, `tools`, `health`, `status`, and `well-known` are reserved.
 

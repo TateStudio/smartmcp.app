@@ -7,13 +7,7 @@
   "homepage": "https://smartmcp.app",
   "repository": "https://github.com/TateStudio/smartmcp.app",
   "license": "Apache-2.0",
-  "capabilities": {
-    "mcpServers": true,
-    "skills": true,
-    "templates": true,
-    "codeMode": true,
-    "onDemandToolSearch": true
-  },
+  "mcpConfigPath": "./mcp.json",
   "mcpServers": {
     "smartmcp": {
       "transport": "streamable-http",

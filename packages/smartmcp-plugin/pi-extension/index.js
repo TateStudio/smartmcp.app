@@ -1959,7 +1959,9 @@ export default function smartmcpExtension(pi) {
       return;
     }
     if (typeof event?.systemPrompt === "string" && !event.systemPrompt.includes(SYSTEM_GUIDANCE)) {
-      event.systemPrompt = `${event.systemPrompt}\n\n${SYSTEM_GUIDANCE}`;
+      const systemPrompt = `${event.systemPrompt}\n\n${SYSTEM_GUIDANCE}`;
+      event.systemPrompt = systemPrompt;
+      return { systemPrompt };
     }
   });
 

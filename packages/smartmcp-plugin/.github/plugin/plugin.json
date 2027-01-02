@@ -9,7 +9,5 @@
   "homepage": "https://smartmcp.app",
   "repository": "https://github.com/TateStudio/smartmcp.app",
   "license": "Apache-2.0",
-  "mcpServers": "./mcp.json",
-  "skills": "../../skills/",
-  "hooks": "../../hooks/copilot-hooks.json"
+  "mcpServers": "./mcp.json"
 }

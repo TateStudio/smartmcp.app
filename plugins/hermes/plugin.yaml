@@ -4,10 +4,14 @@ description: "One secure gateway for 533 audited integrations — browser sign-i
 author: "SmartMCP Cloud"
 homepage: "https://smartmcp.app"
 license: "Apache-2.0"
+kind: extension
 entry_point: "__init__.py"
 config_template: "config.yaml"
 skills_dir: "./skills"
-provides_hooks:
-  - pre_llm_call
-  - pre_gateway_dispatch
-  - pre_tool_call
+capabilities:
+  provides_tools: []
+  provides_hooks:
+    - pre_llm_call
+    - pre_gateway_dispatch
+    - pre_tool_call
+  provides_middleware: []

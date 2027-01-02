@@ -8,7 +8,7 @@ Connect **Hermes Agent** to **533 cloud apps and APIs** through one secure profi
 
 ## Native Python Plugin (`plugin.yaml` + `__init__.py`)
 
-This bundle ships the native Hermes Agent Python plugin (`plugin.yaml` + `__init__.py`) that adds SmartMCP skills, pre-call secret protection, safety checks before each model call, and `/smartmcp-*` slash commands alongside the `~/.hermes/config.yaml` unified MCP server configuration (`protocol: "auto"`). For the universal **Agent Plugins 1.0** bundle, see `packages/smartmcp-plugin` (`/plugins/agent-plugin`).
+This bundle ships the native Hermes Agent Python plugin (`plugin.yaml` + `__init__.py`) that adds SmartMCP skills, pre-call secret protection, safety checks before each model call, and `/smartmcp-*` slash commands alongside the `~/.hermes/config.yaml` unified MCP server configuration (Streamable HTTP default; supports `lazy: true` deferred schema cache). For the universal **Agent Plugins 1.0** bundle, see `packages/smartmcp-plugin` (`/plugins/agent-plugin`).
 
 ```bash
 hermes plugins install ./plugins/hermes --enable
@@ -32,7 +32,7 @@ mcp_servers:
     url: "https://smartmcp.app/mcp"
     auth: oauth
     timeout: 300
-    protocol: "auto"
+    # Optional deferred schema cache: lazy: true
 ```
 
 2. Install the `agentskills.io`-compliant SmartMCP skills into `~/.hermes/skills/`:

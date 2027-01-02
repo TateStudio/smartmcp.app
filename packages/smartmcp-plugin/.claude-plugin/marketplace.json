@@ -36,7 +36,7 @@
           "url": "https://smartmcp.app/mcp"
         }
       },
-      "hooks": "./.claude-plugin/hooks/hooks.json"
+      "hooks": "./hooks/claude-codex-hooks.json"
     }
   ]
 }

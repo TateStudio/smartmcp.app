@@ -14,7 +14,7 @@ Use the REST API (**`158` OpenAPI paths / `276` unique HTTP operations**) or off
 Authenticate requests to `https://smartmcp.app/api/v1/*` with either:
 
 - **Scoped API Key:** `Authorization: Bearer smcp_<tenantHex>_<secret>` or `X-API-Key: smcp_<tenantHex>_<secret>`
-- **OAuth 2.1 Token:** Bearer or RFC 9449 `DPoP` JWT issued via `/.well-known/oauth-authorization-server`
+- **[OAuth 2.1 (`draft-ietf-oauth-v2-1`)](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) Token:** Bearer or [RFC 9449 `DPoP`](https://datatracker.ietf.org/doc/rfc9449/) JWT discovered via [RFC 9728 Protected Resource Metadata](https://datatracker.ietf.org/doc/rfc9728/) (`/.well-known/oauth-protected-resource/{*path}`) and `/.well-known/oauth-authorization-server` — enforcing exact profile URL [RFC 8707 Resource Indicators](https://datatracker.ietf.org/doc/rfc8707/), [CIMD `draft-03`](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) (`client_id_metadata_document_supported: true`), and RFC 9207 `iss` parameters (enabling ChatGPT's stable callback `https://chatgpt.com/connector_platform_oauth_redirect` and CIMD `client_id` `https://chatgpt.com/oauth/client.json`)
 
 Every API key carries explicit least-privilege scopes (non-admins cannot mint `api:admin` or `mcp:admin`, and profile-bound keys stay confined to their `profileId`):
 
@@ -93,7 +93,7 @@ with SmartMcpClient(
 
 ### Other Compatible SDKs & Optional Headers
 
-SmartMCP also works cleanly with the official **MCP Ruby SDK** (`MCP::Client::HTTP`), **Antigravity Python SDK** (`google.antigravity`), `@qwen-code/sdk`, and `@modelcontextprotocol/client`. Programmatic callers can attach optional governance headers:
+SmartMCP also works cleanly with the official **MCP Ruby SDK** (`MCP::Client::HTTP`), **Antigravity Python SDK** (`google.antigravity`, Streamable HTTP), **Grok SDK** (`@grok/sdk`), `@qwen-code/sdk`, and `@modelcontextprotocol/client`. Programmatic callers can attach optional governance headers:
 
 - `X-SmartMCP-Surface`: `local` | `cloud` | `shared_channel` | `api` (ignored if the binding sets `pinnedSurface`).
 - `X-SmartMCP-Acting-User`: identifies the teammate steering a shared-channel session (read-only attribution for CEL rules and approval cards; never elevates access).
@@ -130,7 +130,7 @@ Execute a tool via `POST /mcp/{profile_slug}/tools/{name}/call` with a JSON `arg
 Every API and gateway response includes helpful headers:
 
 - `X-Request-Id` — Control Plane correlation ID (UUIDv7)
-- `X-SmartMCP-Trace-Id` — End-to-end diagnostic trace ID (`req_<32-hex>`) emitted across **both JSON and SSE streaming responses** on MCP Gateway and Workspace Control endpoints, aligned with OTel GenAI/MCP semconv (`mcp.method.name`, `rpc.system.name = "jsonrpc"`, `error.type = "tool_error"`) for audit and support correlation
+- `X-SmartMCP-Trace-Id` — End-to-end diagnostic trace ID (`req_<32-hex>`) emitted across **both JSON and SSE streaming responses** on MCP Gateway and Workspace Control endpoints, paired with [OpenTelemetry GenAI & MCP Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai) telemetry (currently emitting `mcp.method.name`, `rpc.system.name = "jsonrpc"`, and `error.type = "tool_error"` on tool errors while tracking 2027 SemConv alignment) for audit and support correlation
 - `API-Version` — `2026-11-01` (Control Plane)
 - `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` on every `429` response
 - Strict security headers (`Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on JSON routes, `Cache-Control: no-store` on health, export, and secret-minting responses, and `X-Content-Type-Options: nosniff` on CSV exports)
