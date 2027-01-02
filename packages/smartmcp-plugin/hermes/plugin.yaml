@@ -7,7 +7,7 @@ license: "Apache-2.0"
 kind: extension
 entry_point: "__init__.py"
 config_template: "config.yaml"
-skills_dir: "../skills"
+skills_dir: "./skills"
 capabilities:
   provides_tools: []
   provides_hooks:

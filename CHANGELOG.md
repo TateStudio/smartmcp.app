@@ -21,7 +21,7 @@ Also published live at [https://smartmcp.app/changelog](https://smartmcp.app/cha
 - **Official Late-2026 OAuth, DPoP & Sandbox Hardening:** Added full RFC 9449 DPoP + `DPoP-Nonce` retry handling, RFC 8414 metadata discovery, RFC 9207 issuer validation, and SEP-2243 protocol headers across `@smartmcp/sdk` (TypeScript) and `smartmcp` (Python); enabled isolated Node 26 `--permission` and Playwright browser sandboxes plus Python resource caps.
 - **Live Agentic Execution Governance & Ed25519 Receipt Verification:** Wired Sealed Handles (`$smcp:...` zero-exposure references), declarative Tool Lenses, Lethal-Trifecta enforcement, Reversibility Escrow & State-Pinned Diff-Carts, 48-hour Shadow X-Ray telemetry, and offline-verifiable Ed25519 signed governance receipts end-to-end.
 - **12-Language Storefront, Sign-In & Workspace Localization:** Added instant switching across English, Chinese, Japanese, Korean, Vietnamese, Thai, Spanish, German, Arabic (full RTL), Indonesian, French, and Hindi (`1,094` localized keys per language).
-- **Plain-English Cloud Documentation & Open-Source Package Polish:** Rewrote all 12 SmartMCP Cloud guides for fast scanning and practical depth, expanded the universal plugin bundle across 16 AI harnesses (`v2026.12.1`, `88` generated plugin files, 4-way Secret Guard hooks), and shipped this standalone Apache-2.0 open-source repository.
+- **Plain-English Cloud Documentation & Open-Source Package Polish:** Rewrote all 12 SmartMCP Cloud guides for fast scanning and practical depth, expanded the universal plugin bundle across 16 AI harnesses (`v2026.12.1`, `89` generated plugin files, 4-way Secret Guard hooks), and shipped this standalone Apache-2.0 open-source repository.
 
 ## [2026.12.9] — 2026-12-30
 
