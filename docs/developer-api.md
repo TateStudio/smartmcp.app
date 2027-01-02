@@ -7,7 +7,7 @@ order: 3
 
 # Developer API and webhooks
 
-Use the REST API or official SDKs to manage workspaces, mint hosted OAuth links, call profile tools over plain HTTP, and receive signed webhooks. [Interactive OpenAPI reference](https://smartmcp.app/api/openapi.json)
+Use the REST API (**`158` OpenAPI paths / `276` unique HTTP operations**) or official SDKs to manage workspaces, mint hosted OAuth links, call profile tools over plain HTTP, verify Ed25519 receipts, and receive signed webhooks. [Interactive OpenAPI reference](https://smartmcp.app/api/openapi.json)
 
 ## Authentication & Scopes
 
@@ -129,10 +129,21 @@ Execute a tool via `POST /mcp/{profile_slug}/tools/{name}/call` with a JSON `arg
 
 Every API and gateway response includes helpful headers:
 
-- `X-Request-Id` — Correlation ID for support and audit lookups
+- `X-Request-Id` — Control Plane correlation ID (UUIDv7)
+- `X-SmartMCP-Trace-Id` — End-to-end diagnostic trace ID (`req_<32-hex>`) emitted across **both JSON and SSE streaming responses** on MCP Gateway and Workspace Control endpoints, aligned with OTel GenAI/MCP semconv (`mcp.method.name`, `rpc.system.name = "jsonrpc"`, `error.type = "tool_error"`) for audit and support correlation
 - `API-Version` — `2026-11-01` (Control Plane)
 - `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` on every `429` response
 - Strict security headers (`Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` on JSON routes, `Cache-Control: no-store` on health, export, and secret-minting responses, and `X-Content-Type-Options: nosniff` on CSV exports)
+
+### 24-Category Customer-Safe Error Contract
+
+Gateway and Workspace Control errors attach structured, customer-safe diagnostics inside `error.data` (`codeKey`, `component`, `retryable`, optional `retryAfterMs`, `requestId`, and `suggestedAction`) matching `X-SmartMCP-Trace-Id` without leaking stack traces or internal URLs:
+
+| Group | `codeKey` Values |
+| :--- | :--- |
+| **Request, Profile & Auth** | `INVALID_ARGUMENTS`, `MISSING_PROFILE`, `AMBIGUOUS_PROFILE`, `MISSING_AUTHORIZATION`, `EXPIRED_AUTHORIZATION`, `INSUFFICIENT_PERMISSION`, `UNSUPPORTED_PROTOCOL`, `UNSUPPORTED_CAPABILITY` |
+| **Quotas, Timeouts & Health** | `PROVIDER_RATE_LIMITED`, `SMARTMCP_RATE_LIMITED`, `PROVIDER_TIMEOUT`, `GATEWAY_TIMEOUT`, `PROVIDER_UNAVAILABLE`, `CONTROL_PLANE_UNAVAILABLE`, `DEPENDENCY_UNAVAILABLE`, `CIRCUIT_BREAKER_OPEN` |
+| **Approvals, Payloads & Execution** | `APPROVAL_REQUIRED`, `APPROVAL_EXPIRED`, `UNKNOWN_MUTATION_OUTCOME`, `INVALID_PROVIDER_RESPONSE`, `PAYLOAD_LIMIT_EXCEEDED`, `PARTIAL_COMPLETION`, `CANCELLED_OPERATION`, `INTERNAL_ERROR` |
 
 ## RFC 9457 Problem Details & Error Anchors
 
@@ -196,11 +207,24 @@ export function verifySmartMcpWebhook(
 
 - **Workspace Control MCP (`POST /api/mcp/control`):** Exposes **28** `smartmcp__*` tools plus **3** interactive MCP Apps (`workspace`, `approvals`, `harness`) for managing profiles, connectors, rules, skills, approvals, harnesses, and billing from chat (rejects browser cookies fail-closed; accepts OAuth 2.1 + DPoP or scoped `smcp_...` keys). `/mcp/core` separately provides **13** admin tools.
 - **Security & Governance APIs:**
+  - `POST /api/v1/servers/{serverId}/test-read` — Run one verified, zero-side-effect read-only tool call to validate live account connectivity and update the 16-state connection lifecycle.
   - `POST /api/v1/skills/scan` — Run the SmartMCP Skills Firewall (`0–100` score, OWASP findings, or SARIF 2.1.0).
   - `POST /api/v1/profiles/{profileId}/taint/clear` — Clear active Runtime Taint Lock (interactive admin/security-reviewer session + `{ "confirm": true }`).
-  - `/api/v1/governance/{lenses,shadow-rules,escrow,receipts,observe,vcr}` — Manage Tool Lenses, Shadow Rules, Write Escrow & Diff-Carts, Signed Receipts, Shadow X-Ray, and Replay Cassettes.
+  - `POST /api/v1/policies/simulate-impact` — Run zero-write policy impact simulation (`externalWritesExecuted: 0`) against authorized `historical_metadata`, `saved_eval_cases`, `manual_examples`, or `representative_scenarios` before deploying rule changes.
+  - `/api/v1/accounts` — List, label, switch defaults, and revoke named personal connected accounts with masked provider identities and dependency counts (rejects service API keys with `403 SERVICE_PRINCIPAL_CANNOT_USE_PERSONAL_GRANT`).
+  - `/api/v1/budgets` — Configure and enforce hierarchical `workspace → profile → workflow/agent → task` call, write, token, duration, and spend limits with atomic reserve/settle/reconcile accounting.
+  - `/api/v1/temporary-access` — Create, approve, inspect, and revoke time-bounded temporary task-scoped tool access leases (`_meta["io.smartmcp/temporaryLeaseId"]`).
+  - `/api/v1/profile-packages` — Export, preview permission diffs, share via expiring tokens, and import zero-secret versioned profile packages.
+  - `/api/v1/team-packs` — Inspect live connector readiness, dry-run install, deploy, or cleanly uninstall the **6 curated Business & Personal AI Team Packs**.
+  - `/api/v1/compatibility` — Scan upstream tool/schema changes against profile workflows, rules, lenses, and mounts, then test or approve safe mappings.
+  - `/api/v1/memory/feedback` — Submit user-controlled ChronoGraph Vault verdicts (`helpful`, `incorrect`, `outdated`, `irrelevant`) and corrective actions (`supersede_with_correction`, `make_private`, `mark_outdated`) that update live recall ranking, and read usefulness metrics.
+  - `/api/v1/harness/eval-cases` — Capture sanitized failure-to-eval regression/capability test cases and run offline baseline-vs-candidate replays.
+  - `GET /api/v1/analytics/scorecards` — Retrieve auditable workflow reliability & performance scorecards with Wilson 95% confidence intervals and `pass^k` stability metrics.
+  - `GET /.well-known/smartmcp-receipts-jwks.json` — Public read-only RFC 7517 Ed25519 JWKS endpoint (`Cache-Control: public, max-age=300`) for 100% offline verification of SmartMCP governance and execution receipts.
+  - `/api/v1/governance/{lenses,shadow-rules,escrow,receipts,observe,vcr}` — Manage Tool Lenses (with `X-SmartMCP-Require-CAS` optimistic versioning), Shadow Rules, Write Escrow & Diff-Carts, Signed Receipts, Shadow X-Ray, and Replay Cassettes.
+  - `/api/v1/governance/labs` — Default-off (`false`), fail-closed (`403 FEATURE_DISABLED`) opt-in lab foundations for Autopilot (`/autopilot`), read-only Replay (`/replay`), Intelligence (`/intelligence`), Marketplace install gating (`/marketplace`), and caller-scoped Digital Twin context.
   - `/api/v1/muscle-memory`, `/api/v1/access-requests`, `/api/v1/invitations/accept`, `/api/v1/sso/verify-domain`, `/api/v1/policies/revisions/{revisionId}/rollback`, and `POST /api/v1/compliance` (SmartMCP Managed Envelope KMS key rotation and owner-only key erasure).
-- **Connected Agents & Bridge Relays:** Manage connected agents on `/api/v1/a2a/*` (sealing keys in SmartMCP Managed Envelope KMS), multi-agent coordination on `/api/v1/{mounts,handoffs,plans,verifications,write-operations}`, outbound bridge relays on `/v1/bridge/{agents,mcp}/*`, and loopback OAuth grant sealing on `POST /api/v1/servers/{serverId}/oauth/grant`.
+- **Tasks, Collaborative Workspace, Handoffs, Connected Agents & Bridge Relays:** Manage unified AI tasks on `/api/v1/tasks` (`GET` list/detail, `POST /api/v1/tasks/{taskId}/{cancel,resume}` with CAS `expectedVersion`), collaborate and audit via `/api/v1/tasks/{taskId}/comments` (sanitized discussion), `/api/v1/tasks/{taskId}/decisions` (CAS-versioned decisions & blockers), `POST /api/v1/tasks/{taskId}/continue` (secret-free cross-assistant continuation briefs & single-use `#token=...` fragment URLs with `Referrer-Policy: no-referrer`), and `GET /api/v1/tasks/{taskId}/receipt` (redacted Execution Receipts separating approved vs. independently verified external outcomes and Ed25519 integrity), single-use cross-assistant handoffs on `/api/v1/handoffs` and `/api/v1/handoffs/{offerId}` (`GET` direct lookup + `POST` CAS `accept`/`decline`/`revoke` + `/handoffs/{offerId}` `protectedUrl`), connected agents on `/api/v1/a2a/*`, coordination APIs on `/api/v1/{mounts,plans,verifications,write-operations}`, outbound bridge relays on `/v1/bridge/{agents,mcp}/*`, and loopback OAuth grant sealing on `POST /api/v1/servers/{serverId}/oauth/grant`.
 - **Triggers, Analytics & Billing:** Configure inbound webhooks on `/api/v1/triggers`, inspect Net-ROI & latency on `GET /api/v1/analytics/net-roi`, manage client bindings on `/api/v1/bindings`, tune harnesses on `/api/v1/harness`, and handle Polar.sh / Dodo Payments / PayMongo subscriptions on `/api/v1/billing/*` (`pro`, `team`, `business`).
 
 See our [Pricing](https://smartmcp.app/pricing), [Terms of Service](https://smartmcp.app/terms), and [Privacy Policy](https://smartmcp.app/privacy) for commercial and data-handling commitments.

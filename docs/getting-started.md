@@ -23,15 +23,17 @@ https://smartmcp.app/mcp/engineering
 
 Using a named `/mcp/{slug}` URL keeps routing explicit across multiple profiles. If your workspace has multiple profiles and none is marked as the default, bare `https://smartmcp.app/mcp` returns an actionable `403` error prompting you to use `/mcp/{slug}` or mark a default profile in [Profiles](https://smartmcp.app/profiles).
 
-### Step 2: Connect your first app
+### Step 2: Pick a Role Kit or connect your first app
 
-Open [Catalog](https://smartmcp.app/catalog) and pick a connector to attach to your profile:
+Open [Catalog](https://smartmcp.app/catalog) to start from one of **7 Quick-start Role Kits** (*Software developer*, *Business owner*, *Marketing team*, *Research assistant*, *Customer support*, *Personal productivity*, or *AI automation agency*) — each pre-selects recommended apps, `native_progressive` exposure, and a ready-to-run first prompt — or attach any individual connector:
 
 - **Zero-auth instant test (10 seconds):** Pick any **`Instant 1-click`** live-verified connector such as **Context7** (`https://mcp.context7.com/mcp`), **DeepWiki** (`https://mcp.deepwiki.com/mcp`), **Microsoft Learn** (`https://learn.microsoft.com/api/mcp`), **AWS Knowledge** (`https://knowledge-mcp.global.api.aws`), or **Cloudflare Docs** (`https://docs.mcp.cloudflare.com/mcp`) — or click the **Instant Dev Docs** starter pack.
 - **OAuth 2.1 apps (1-click browser login):** Pick any live-verified OAuth connector (such as **GitHub**, **Linear**, **Notion**, **Stripe**, **Cloudflare**, **Sentry**, or **Gmail**) and click **Sign in with OAuth** to complete interactive consent in your browser.
 - **Custom MCP server or OpenAPI spec:** Paste your own `mcp.json` block in [Profiles](https://smartmcp.app/profiles) or import an OpenAPI 3.1 spec from [Catalog](https://smartmcp.app/catalog).
 
-Confirm the connector shows a **Live** status in [Catalog](https://smartmcp.app/catalog) or [Profiles](https://smartmcp.app/profiles) (or run a quick workspace diagnostic check from chat) so you know live tools loaded cleanly before testing.
+Every catalog entry displays an honest **`L1`–`L5` certification badge** (`L1 — Listed`, `L2 — Connected`, `L3 — Discovered`, `L4 — Tested`, or `L5 — Certified`, with zero inflated `L5` claims) strictly separate from your personal connection status and independent live **operational health** (`operational`, `degraded`, `incident`, or `unknown`), so historical testing is never confused with your sign-in state or an active provider outage.
+
+After connecting, click **Test read** (session-authenticated `POST /api/v1/servers/{serverId}/test-read`) to run one read-only-locked, zero-side-effect, zero-required-argument check that records `last_verified_read_*` evidence and advances the connection through SmartMCP's **16-state lifecycle** (`deriveConnectionLifecycle`) before opening your assistant.
 
 ### Step 3: Run your first tool call in Claude Code, Cursor, or ChatGPT
 
@@ -52,9 +54,10 @@ SmartMCP ships **36 dedicated `/connect/[client]` setup guides** across **36 sup
 
 SmartMCP supports four onboarding paths so cloud MCP servers, REST APIs, loopback-only OAuth apps, and local `stdio` tools all share the same profile URL.
 
-### 1. Cloud OAuth 2.1 & Credentials vault
+### 1. Cloud OAuth 2.1, Named Accounts & Credentials vault
 
 - **1-Click Cloud OAuth 2.1:** Click **Sign in with OAuth** in [Catalog](https://smartmcp.app/catalog) or [Profiles](https://smartmcp.app/profiles) to complete interactive consent (`POST /api/v1/servers/{serverId}/oauth/connect`). Each teammate gets an isolated personal grant (`user_delegated`), and you can revoke access anytime via **Disconnect** (`DELETE /api/v1/servers/{serverId}/oauth/disconnect`).
+- **Named Connected Accounts (`work`, `personal`, `billing`, etc.):** Connect more than one personal account for the same app and assign a short alias and label in [Connections](https://smartmcp.app/catalog) or via `/api/v1/accounts`. Mark one optional default account per app, or pass `_meta["io.smartmcp/accountAlias"]` / `_meta["io.smartmcp/grantId"]` when running a tool. SmartMCP **never silently falls back** to another account if an alias is missing, ambiguous, or revoked, and displays active task/workflow dependencies before revoking an account.
 - **Credentials vault secret / token:** Open the **Credentials vault** tab in [Connections](https://smartmcp.app/catalog), choose Bearer token, HTTP Basic, single custom header, or a multi-header JSON map, and seal the secret inside SmartMCP Vault — never paste raw vendor keys into editor config files. See the [Developer API](./developer-api.md) for scripted setup.
 
 ### 2. Import multiple servers with `mcp.json`
@@ -113,9 +116,11 @@ See the [Sandboxes, Desktop & CLI guide](./sandboxes.md) for full `smartmcp-brid
 
 ## Verify every server before combining workflows
 
-1. **Check live discovery (`discoveryStatus`):** Confirm each connected server reports `discoveryStatus: "observed"` in [Profiles](https://smartmcp.app/profiles) or [Catalog](https://smartmcp.app/catalog), or ask `smartmcp__diagnose` from chat to verify `verdict: "ready"` (`0` quarantined tools, `0` stale servers). Refresh with `POST /api/v1/tools` (`action: "sync"`) after granting OAuth or saving a Vault key.
-2. **Test one safe read per app:** Run a simple read-only prompt on each server first and confirm it returns real data from the right account before chaining multi-app steps.
-3. **Protect sensitive writes:** Prefer drafts where available, review exact arguments before approving a write, and check [Activity](https://smartmcp.app/audit) before retrying an uncertain write.
+SmartMCP derives every server's readiness through **`deriveConnectionLifecycle`** across a unified **16-state connection lifecycle** (`not_configured`, `configured`, `auth_required`, `expired`, `authorized`, `tools_discovered`, `test_read_verified`, `ready`, `no_tools_available`, `incomplete_discovery`, `limited_permissions`, `incompatible`, `degraded`, `stale_snapshot`, `error`, and `disabled`) so an authenticated-but-empty, HTTP 403, or protocol-incompatible server is never mislabeled as **Ready**.
+
+1. **Check live discovery (`discoveryStatus` & lifecycle state):** Confirm each connected server reaches `tools_discovered` or `ready` (`discoveryStatus: "observed"`) in [Profiles](https://smartmcp.app/profiles) or [Catalog](https://smartmcp.app/catalog), or run `smartmcp__diagnose` from chat to verify `verdict: "ready"` (`0` quarantined tools, `0` stale servers). Refresh with `POST /api/v1/tools` (`action: "sync"`) after granting OAuth or saving a Vault key — if a refresh fails, SmartMCP marks the connection `stale_snapshot` rather than showing a false success banner.
+2. **Run an inline verified read (`test-read`):** Click **Test read** in [Catalog](https://smartmcp.app/catalog) or [Profiles](https://smartmcp.app/profiles) (or invoke session-authenticated `POST /api/v1/servers/{serverId}/test-read`) to execute one read-only-locked, zero-side-effect tool call, record `last_verified_read_*` evidence, and advance the connection from `tools_discovered` → `test_read_verified` → `ready` before chaining multi-app steps.
+3. **Protect sensitive writes:** Prefer drafts where available, review exact arguments and the selected named account before approving a write, and check [Activity](https://smartmcp.app/audit) or `/tasks` before retrying an uncertain write.
 
 ## Manage everything from chat (plugins & clients)
 
@@ -134,13 +139,14 @@ For custom apps and backend agents, install `@smartmcp/sdk` (TypeScript) or `sma
 If sign-in, company access, or device pairing does not complete, start with the matching path below:
 
 1. **Rejected email or password:** Check your saved email address and confirm you selected the right option (**Sign in** vs **Create account**). Passwords require at least 10 characters and are case-sensitive. Never share your password in support requests.
-2. **Company sign-in (SSO / SAML):** Ask your workspace administrator for both your **workspace slug** and **identity provider slug** (1–63 lowercase letters, digits, or hyphens). If you cancel or return with an error, use **Try company sign-in again** to start a fresh attempt.
-3. **Device pairing error or expired code:** Device codes are short-lived and single-use. Request a fresh code from your CLI or desktop client, then select **Enter another code** on `/device` and review the new code before approving.
-4. **Still stuck:** Contact [support@smartmcp.app](mailto:support@smartmcp.app) with the approximate time, workspace slug (if known), and any non-sensitive error message shown on screen. Never send passwords, pairing codes, tokens, or signed authorization URLs.
+2. **GitHub or Google sign-in error:** If a social sign-in is cancelled or redirected back with an error banner, retry with the provider shown or sign in with your email and password if your account uses a different sign-in method.
+3. **Company sign-in (SSO / SAML):** Ask your workspace administrator for both your **workspace slug** and **identity provider slug** (1–63 lowercase letters, digits, or hyphens). If you cancel or return with an error, use **Try company sign-in again** to start a fresh attempt.
+4. **Device pairing error or expired code:** Device codes are short-lived and single-use. Request a fresh code from your CLI or desktop client, then select **Enter another code** on `/device` and review the new code before approving.
+5. **Still stuck:** Contact [support@smartmcp.app](mailto:support@smartmcp.app) with the approximate time, workspace slug (if known), and any non-sensitive error message shown on screen. Never send passwords, pairing codes, tokens, or signed authorization URLs.
 
 ## How SmartMCP works under the hood
 
-- **533 catalog connectors (`103` live-verified):** Includes **462** native MCP servers (`445` remote + `17` local bridges), **57** OpenAPI 3.1 REST presets (`27` with verified live specs), **13** hosted sandboxes, and **1** Unified SaaS Bridge — including **37** instant zero-auth remote MCPs (**62** zero-auth overall) and **93** trigger-ready apps across **10** Starter Packs.
+- **533 catalog connectors (`103` live-verified, `L1`–`L5` certified, `0` inflated `L5`s):** Includes **462** native MCP servers (`445` remote + `17` local bridges), **57** OpenAPI 3.1 REST presets (`27` with verified live specs), **13** hosted sandboxes, and **1** Unified SaaS Bridge — including **37** instant zero-auth remote MCPs (**62** zero-auth overall) and **93** trigger-ready apps across **10** Starter Packs, **7** Quick-start Role Kits, and **6** curated Business & Personal AI Team Packs.
 - **Two governed MCP surfaces:** Profile endpoints (`/mcp/{slug}`) run your connected tools, while Workspace Control (`/api/mcp/control`) lets you inspect and administer your workspace from chat (`28` tools + `3` interactive panels; `/mcp/core` provides `13` admin tools).
 - **Security built in by default:** OAuth 2.1 + PKCE + optional DPoP tokens, SmartMCP Managed Envelope KMS encryption, automatic human approval pauses on sensitive writes, Skills Firewall scanning, response secret scrubbing, and opt-in ChronoGraph Vault memory.
 

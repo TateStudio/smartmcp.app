@@ -15,8 +15,9 @@ Reading from one system and writing to another are separate steps. Limit each co
 
 ## How SmartMCP protects every tool call
 
-### 1. Zero-Secret Credential Handling
+### 1. Zero-Secret Credential Handling & Named Account Isolation
 - **Encrypted at rest, zeroized in memory:** Upstream API keys and OAuth tokens are encrypted per workspace with SmartMCP Managed Envelope KMS (or your own external vault) and decrypted only at the moment an approved call leaves the gateway. Credentials never enter prompts, client dotfiles, or sandbox environments.
+- **Named Account Isolation (zero silent cross-account fallback):** Connect multiple personal OAuth accounts per app under explicit aliases (`work`, `personal`, `billing`, etc.) via `/api/v1/accounts` and pin calls with `_meta["io.smartmcp/accountAlias"]` or `_meta["io.smartmcp/grantId"]`. SmartMCP **never silently falls back across accounts** when a requested alias is missing, revoked, or ambiguous across multiple grants; service API keys are blocked from accessing personal grants (`403 SERVICE_PRINCIPAL_CANNOT_USE_PERSONAL_GRANT`); and revoking an account surfaces active task and workflow dependencies first.
 - **Safe OAuth refresh & origin protection:** Concurrent calls on an expiring personal OAuth grant share a single refresh request so rotating tokens do not fail under load. Changing an existing OpenAPI server's destination domain requires workspace admin approval and explicit confirmation.
 
 ### 2. Network & Input Protection
@@ -38,17 +39,47 @@ Reading from one system and writing to another are separate steps. Limit each co
 - **Runtime Taint Lock (opt-in per profile):** When enabled, reading untrusted external content (like a web scraper or external email) marks the active session tainted (`ctx.session_tainted == true`). Any subsequent write, external send, or Code Mode script automatically pauses for human approval until an admin or security reviewer clears the taint in an interactive browser session.
 - **Optional Advisory AI Jury (off by default):** You can pick up to 3 verified agents to post a `0–100%` safety check on pending approvals. The jury is strictly advisory—**a human always approves or denies**.
 
-### 6. Agentic Execution Governance (Opt-In per Profile)
-Enable advanced execution guardrails per profile in [Rules](https://smartmcp.app/policies) → **Execution Governance** or via `PATCH /api/v1/profiles/{profileId}` (admin-only):
+### 6. Agentic Execution Governance (Opt-In & Built-In Controls)
+Enable advanced execution guardrails per profile in [Rules](https://smartmcp.app/policies) → **Execution Governance** or via `PATCH /api/v1/profiles/{profileId}` (admin-only), alongside built-in visual permissions, leases, budgets, and verifiable receipts:
+- **Visual Field-Level Permissions:** Configure plain-English capability and field-level permission matrices (`allow`, `ask`, or `block` with `equals`, `in_list`, `max_number`, `min_number`, `allowed_domains`, `starts_with`, `must_be_clean_taint`, and output masking) in [Rules](https://smartmcp.app/policies). Visual rules compile deterministically into SmartMCP's authoritative CEL `policy_rules` and declarative `profile_tool_lenses` with conservative conflict precedence (`block > ask > allow`) — a blocked required field blocks the entire operation, an `ask` field escalates the call to parameter-locked human review, disallowed write arguments are never silently stripped, and relaxing existing protections requires a human workspace admin (`403 POLICY_WEAKENING_BLOCKED` for service keys).
+- **Zero-Write Policy Impact Simulation (`POST /api/v1/policies/simulate-impact`):** Before enabling or modifying rules, dry-run candidate rule sets against authorized `historical_metadata` (1–30 day window), `saved_eval_cases`, `manual_examples`, or `representative_scenarios` with **`externalWritesExecuted: 0` guaranteed**. Reports separate unchanged calls, new blocks, new approvals, less-restrictive changes, sensitive-operation impact, and honest `cannot_determine` results whenever historical argument payloads were redacted.
+- **Temporary Task-Scoped Access Leases (`_meta["io.smartmcp/temporaryLeaseId"]`):** Grant short-lived, explicit tool-allowlist access scoped to a single task or delegation run, optional resource allowlists, and maximum call counts (`/api/v1/temporary-access`). Write-capable leases and non-human callers start in `awaiting_approval`, leases expire automatically without manual cleanup, and admins can revoke an active lease immediately.
+- **Hierarchical Execution & Spending Limits (`/api/v1/budgets`):** Enforce nested `workspace → profile → workflow/agent → task` limits over `task`, `daily`, and `monthly` windows across tool calls, write operations, tokens, elapsed duration, and estimated spend. Atomic `reserve → settle / reconcile` reservations prevent concurrent requests from overshooting configured ceilings.
 - **Zero-Exposure Sealed Handles:** Automatically replace sensitive fields in tool responses (like customer SSNs, tokens, or account IDs) with opaque `$smcp:...` handles so the AI can pass them safely into approved follow-up calls without ever seeing the raw secret in chat.
 - **Declarative Tool Lenses:** Lock fixed parameter values server-side (such as a specific Slack channel, GitHub repo, or billing environment) and restrict what parameters the model can change.
 - **Reversibility Escrow & State-Pinned Diff-Carts:** Give medium-risk writes a human cancel/release cooldown window, and hold high-impact changes in a state-pinned Diff-Cart that automatically aborts if the underlying record changed before approval.
-- **48-Hour Shadow X-Ray & Signed Governance Receipts:** Observe live traffic for 48 hours without blocking workflows to generate ready-to-enable rules, and verify cryptographically signed (Ed25519) audit receipts offline for compliance reviews.
+- **48-Hour Shadow X-Ray & Verified Workflow Receipts (`GET /.well-known/smartmcp-receipts-jwks.json`):** Observe live traffic for 48 hours without blocking workflows to generate ready-to-enable rules. Export redacted Execution Receipts (`GET /api/v1/tasks/{taskId}/receipt` and `/api/v1/governance/receipts`) that strictly separate completed vs. failed steps, approved vs. independently verified external changes, and signature status (`ed25519_signed_present` vs. `unsigned_summary`). Any auditor or downstream system can verify Ed25519 receipt signatures 100% offline using SmartMCP's public read-only RFC 7517 JWKS endpoint at `GET /.well-known/smartmcp-receipts-jwks.json` (`kty: "OKP"`, `crv: "Ed25519"`, `alg: "EdDSA"`).
+- **10-Workflow Independent Action Verification:** After high-impact mutations across 10 core workflows (GitHub pull-request merges, GitHub issue create/update/close, calendar event create/update, Linear/Jira ticket transitions, page/doc creation, project task updates/completions, deployment triggers, and message/email sends), SmartMCP can run an independent, strictly read-only companion provider probe and persist explicit verification status (`verified`, `contradicted`, `pending_visibility`, `reported_unverified`, or `tainted_blocked` when prompt-injection signals appear in provider evidence). Callers can never self-verify their own writes, and autonomous service API keys cannot self-attest outcomes.
 
-### 7. Workspace, Multi-Agent & Tenant Hardening
+### 7. Default-Off Governance Labs (`/api/v1/governance/labs`)
+Five next-generation governance foundations ship **strictly disabled by default (`false`)** and fail closed with `403 FEATURE_DISABLED` unless explicitly enabled:
+- **Autopilot (`SMARTMCP_AUTOPILOT_ENABLED`):** Scheduled workflows bounded by daily run, tool-call, and token budgets plus a kill switch — automatically refusing unapproved writes and tainted sessions.
+- **Replay (`SMARTMCP_REPLAY_ENABLED`):** Reconstructs workflow timelines to test proposed policy changes strictly read-only (`externalWritesExecuted: 0` guaranteed).
+- **Intelligence (`SMARTMCP_INTELLIGENCE_ENABLED`):** Surfaces tool, workflow, and memory recommendations that always require an explicit human decision (`accept`, `edit`, `dismiss`, or `reject`).
+- **Marketplace (`SMARTMCP_MARKETPLACE_ENABLED`):** Gates package installs behind verified publisher identity, a `safe` Skills Firewall verdict, and an acknowledged permission preview.
+- **Digital Twin (`SMARTMCP_DIGITAL_TWIN_ENABLED`):** Caller-scoped, consent-gated personal context that separates `confirmed_fact` entries from `inferred_preference` entries and supports one-step erasure.
+
+### 8. Workspace, Multi-Agent & Tenant Hardening
 - **Structural tenant isolation:** Every tenant record is isolated at the database row level with least-privilege credentials. HIPAA Zero-Payload Retention mode hashes audit payloads and blocks cache/memory storage.
 - **Surface pinning & multi-agent provenance:** Pin a client binding's surface (`local`, `cloud`, `shared_channel`, or `api`) so shared-channel CEL rules cannot be spoofed. Delegated agent calls carry signed provenance headers enforcing maximum hop depth, loop detection, and taint propagation.
 - **Account & workspace hardening:** Protect sign-ins with TOTP two-factor authentication, trusted email domains, expiring IP allowlists, strict `Cache-Control: no-store` headers on secret/export endpoints, CSV formula-injection neutralization, and owner-only cryptographic key erasure.
+
+## OWASP Top 10 for Agentic Applications (`ASI01`–`ASI10`) Alignment
+
+SmartMCP maps built-in gateway, policy, identity, and verification controls directly to the OWASP Agentic Security Initiative risk categories:
+
+| Risk | Threat Category | SmartMCP Mitigations |
+| :--- | :--- | :--- |
+| **`ASI01`** | **Agent Goal Hijack** | Pre-install Skills Firewall, inbound/outbound prompt-injection & Unicode Tag-block smuggling defense, `<smartmcp_memory>` XML armor, and opt-in Runtime Taint Lock (`ctx.session_tainted`). |
+| **`ASI02`** | **Tool Misuse & Exploitation** | Pre-policy JSON Schema 2020-12 validation, Visual Field-Level Permissions compiled to CEL, Declarative Tool Lenses, parameter-locked MRTR approvals, and zero-write Policy Impact Simulation. |
+| **`ASI03`** | **Identity & Privilege Abuse** | OAuth 2.1 + PKCE + DPoP, Named Account Isolation (zero silent cross-account fallback), Temporary Task-Scoped Access Leases, surface pinning, and service-key anti-escalation (`POLICY_WEAKENING_BLOCKED`). |
+| **`ASI04`** | **Agentic Supply Chain Vulnerabilities** | Local `manifest_sha256` tool & Agent Card pinning, out-of-band drift quarantine (`-32040`), Skills Firewall (`0–100` + SARIF 2.1.0), compatibility drift scanning, and Marketplace verified-publisher gating (opt-in lab). |
+| **`ASI05`** | **Unexpected Code Execution** | Zero-secret isolated Code Mode & Cloud Browser sandboxes (no credentials in sandbox environment), forced egress inspection, anti-SSRF IP validation, and disabled automatic redirects. |
+| **`ASI06`** | **Memory & Context Poisoning** | Off-by-default ChronoGraph Vault, profile/workspace visibility & MAC sensitivity isolation, read-time prompt-injection quarantine, CAS versioned edits, and user-controlled memory feedback/correction (`make_private`, `supersede_with_correction`). |
+| **`ASI07`** | **Insecure Inter-Agent Communication** | Signed `X-SmartMCP-Delegation` provenance headers, hop-depth ceilings (`0..5`), cycle detection, monotonic taint propagation across delegated runs, and single-use `#token=...` handoffs. |
+| **`ASI08`** | **Cascading Failures** | Hierarchical Execution & Spending Limits (`/api/v1/budgets`), `Retry-After` rate limiting, circuit breakers, `reconciliation_required` uncertain-write stops, and Autopilot kill switches (opt-in lab). |
+| **`ASI09`** | **Human-Agent Trust Exploitation** | Exact-argument MRTR approvals (`sha256(canonical_args)`), never-always-allow sensitive writes, strictly advisory AI Jury, 10-workflow independent read-only verification, and honest `L1`–`L5` certification + Wilson-CI / `pass^k` scorecards. |
+| **`ASI10`** | **Rogue Agents** | Subordinate `worker` profiles (`maxDelegationDepth = 0`), Temporary Task-Scoped Leases with instant revocation, Ed25519-signed workflow receipts (`GET /.well-known/smartmcp-receipts-jwks.json`), and immutable `X-SmartMCP-Trace-Id` audit logs. |
 
 ## 1-Click Starter Safety Rules
 

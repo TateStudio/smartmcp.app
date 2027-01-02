@@ -1366,6 +1366,57 @@ class AsyncSmartMcpClientTests(unittest.IsolatedAsyncioTestCase):
                 await fake_client.list_profiles()
             self.assertEqual(httpx_300.exception.status, 300)
 
+    def test_explicit_profile_id_override_beats_configured_profile_slug(self) -> None:
+        client = SmartMcpClient(
+            base_url=self.base_url,
+            api_key="smcp_key",
+            profile_slug="default",
+        )
+        # Explicit per-call profile_id without profile_slug MUST route via /v1/p/{profile_id}
+        self.assertEqual(client._resolve_mcp_path(profile_id="prof-123"), "/v1/p/prof-123")
+        self.assertEqual(
+            client._resolve_rest_tools_base(profile_id="prof-123"),
+            ("/v1/p/prof-123", None, "prof-123"),
+        )
+        # Explicit per-call profile_slug overrides configured profile_slug
+        self.assertEqual(client._resolve_mcp_path(profile_slug="other"), "/mcp/other")
+        self.assertEqual(
+            client._resolve_rest_tools_base(profile_slug="other"),
+            ("/mcp/other", "other", None),
+        )
+        # Explicit profile_slug + profile_id uses profile_slug for path
+        self.assertEqual(
+            client._resolve_mcp_path(profile_slug="other", profile_id="prof-123"),
+            "/mcp/other",
+        )
+        self.assertEqual(
+            client._resolve_rest_tools_base(profile_slug="other", profile_id="prof-123"),
+            ("/mcp/other", "other", "prof-123"),
+        )
+        # Neither per-call arg falls back to configured profile_slug
+        self.assertEqual(client._resolve_mcp_path(), "/mcp/default")
+        self.assertEqual(
+            client._resolve_rest_tools_base(),
+            ("/mcp/default", "default", None),
+        )
+
+        # Fallback to configured profile_id when only profile_id is configured
+        id_client = SmartMcpClient(
+            base_url=self.base_url,
+            api_key="smcp_key",
+            profile_id="prof-default",
+        )
+        self.assertEqual(id_client._resolve_mcp_path(), "/v1/p/prof-default")
+        self.assertEqual(
+            id_client._resolve_rest_tools_base(),
+            ("/v1/p/prof-default", None, "prof-default"),
+        )
+        self.assertEqual(id_client._resolve_mcp_path(profile_slug="override"), "/mcp/override")
+        self.assertEqual(
+            id_client._resolve_rest_tools_base(profile_slug="override"),
+            ("/mcp/override", "override", None),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

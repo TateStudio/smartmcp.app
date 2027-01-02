@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|StrReplace|Bash|Shell|write_file|edit_file|replace_file_content|multi_replace_file_content|apply_patch|run_command|run_shell_command|send_command_input|execute_command|exec_command|shell_command|run_terminal_cmd|str_replace_editor|powershell|pwsh|terminal",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|StrReplace|Bash|Shell|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|apply_patch|run_command|run_shell_command|send_command_input|execute_command|exec_command|shell_command|run_terminal_cmd|str_replace_editor|powershell|pwsh|terminal",
         "hooks": [
           {
             "type": "command",

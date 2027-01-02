@@ -306,12 +306,16 @@ class _SmartMcpBase:
         profile_slug: str | None = None,
         profile_id: str | None = None,
     ) -> str:
-        slug = (profile_slug or "").strip() or self._config.profile_slug
-        pid = (profile_id or "").strip() or self._config.profile_id
-        if slug:
-            return f"/mcp/{urllib_parse.quote(slug, safe='')}"
-        if pid:
-            return f"/v1/p/{urllib_parse.quote(pid, safe='')}"
+        call_slug = (profile_slug or "").strip() or None
+        call_pid = (profile_id or "").strip() or None
+        if call_slug:
+            return f"/mcp/{urllib_parse.quote(call_slug, safe='')}"
+        if call_pid:
+            return f"/v1/p/{urllib_parse.quote(call_pid, safe='')}"
+        if self._config.profile_slug:
+            return f"/mcp/{urllib_parse.quote(self._config.profile_slug, safe='')}"
+        if self._config.profile_id:
+            return f"/v1/p/{urllib_parse.quote(self._config.profile_id, safe='')}"
         return "/mcp"
 
     def _resolve_rest_tools_base(
@@ -319,12 +323,24 @@ class _SmartMcpBase:
         profile_slug: str | None = None,
         profile_id: str | None = None,
     ) -> tuple[str, str | None, str | None]:
-        slug = (profile_slug or "").strip() or self._config.profile_slug
-        pid = (profile_id or "").strip() or self._config.profile_id
-        if slug:
-            return f"/mcp/{urllib_parse.quote(slug, safe='')}", slug, pid
-        if pid:
-            return f"/v1/p/{urllib_parse.quote(pid, safe='')}", None, pid
+        call_slug = (profile_slug or "").strip() or None
+        call_pid = (profile_id or "").strip() or None
+        if call_slug:
+            return f"/mcp/{urllib_parse.quote(call_slug, safe='')}", call_slug, call_pid
+        if call_pid:
+            return f"/v1/p/{urllib_parse.quote(call_pid, safe='')}", None, call_pid
+        if self._config.profile_slug:
+            return (
+                f"/mcp/{urllib_parse.quote(self._config.profile_slug, safe='')}",
+                self._config.profile_slug,
+                self._config.profile_id,
+            )
+        if self._config.profile_id:
+            return (
+                f"/v1/p/{urllib_parse.quote(self._config.profile_id, safe='')}",
+                None,
+                self._config.profile_id,
+            )
         raise ValueError(
             "profile_slug or profile_id is required for REST tool routes "
             "(/mcp/{profile_slug}/tools or /v1/p/{profile_id}/tools)."

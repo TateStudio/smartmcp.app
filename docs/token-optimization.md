@@ -17,7 +17,7 @@ Set an exposure mode per profile (`PATCH /api/v1/profiles/{profileId}`) or overr
 | :--- | :--- | :--- | :--- |
 | **`native_progressive`** *(Default)* | Every verified tool connected to the profile | Full schemas (~`32,900 tok` on a large 4-server + memory profile) | Focused profiles (`<= 30` tools) needing full constrained decoding and native dialogs |
 | **`hybrid`** | Top `15` tools + `2` core memory tools (if enabled) + `4` meta-tools | `21` tools · **`~4,000 tok` (`88.1%` saved)** | Teams wanting instant access to everyday tools with on-demand search for the rest |
-| **`meta_surface`** | `4` compact meta-tools (`discover`, `execute`, `batch`, `context`; `5` with Code Mode) | `4` tools · **`~357 tok` estimate / `393 tok` measured (`98.8%` saved)** | Large multi-server workspaces and clients with strict tool caps |
+| **`meta_surface`** | `4` compact meta-tools (`discover`, `execute`, `batch`, `context`; `5` with Code Mode) | `4` tools · **`688 tok` (`97.9%` saved)** | Large multi-server workspaces and clients with strict tool caps |
 
 > Whenever a `native_progressive` profile exceeds **30 tools** or **8,000 schema tokens**, [Profiles](https://smartmcp.app/profiles) and [Home](https://smartmcp.app/dashboard) show a 1-click alert to switch to **Hybrid** or **Meta-surface**.
 
@@ -36,7 +36,7 @@ https://smartmcp.app/mcp/engineering?tools=*ticker*
 https://smartmcp.app/mcp/engineering?servers=github,linear&tools=*list*,*get*&hide_sensitive=true
 ```
 
-In `meta_surface` or `hybrid` mode, `smartmcp_discover` searches connected tools by plain-English intent (`full`, `compact`, or ultra-lean `names_only` mode for up to `50` tools), cleanly returning `0` tools for unrelated noise instead of polluting model context with off-topic schemas.
+In `meta_surface` or `hybrid` mode, `smartmcp_discover` searches connected tools by plain-English intent (`full`, `compact`, or ultra-lean `names_only` mode for up to `50` tools). When a query names a provider that is not connected on the profile, discovery abstains cleanly (`unavailableProviders`, `fallbackReason: "named_provider_not_connected"`, `0` tools) instead of polluting model context with off-topic fallback schemas.
 
 ## Three-Stage Response Compaction
 
@@ -61,13 +61,14 @@ Measured live against a 4-server + ChronoGraph Memory profile (`125` total tools
 | Scenario | Returned Tools / Payload | Raw Tokens | Delivered Tokens | Savings | Gateway Time |
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | `native_progressive` (`?tools=*ticker*`) | `2 / 125` tools | `33,503` | `131` | **`99.6%`** | `9 ms` |
-| `meta_surface` (4 meta-tools) | `4 / 125` tools | `33,503` | `393` | **`98.8%`** | `10 ms` |
+| `meta_surface` (4 meta-tools) | `4 / 125` tools | `33,503` | `688` | **`97.9%`** | `10 ms` |
 | `native_progressive` (`intent="btc ticker"`) | `5 / 125` tools | `33,503` | `591` | **`98.2%`** | `47 ms` |
 | `hybrid` (top 15 + 2 memory + 4 meta) | `21 / 125` tools | `33,503` | `4,002` | **`88.1%`** | `20 ms` |
 | Live `crypto-com-market` `get_tickers` | All markets JSON → compacted + spill | `97,750` | `3,978` | **`95.9%`** | `16 ms` |
 
-## Honest Net-ROI Telemetry & Adaptive Harness Studio
+## Honest Signed Net-ROI Telemetry & Adaptive Harness Studio
 
-- **No inflated savings numbers:** [Usage](https://smartmcp.app/analytics) and `GET /api/v1/analytics/net-roi` meter **only successful top-level tool calls** (subtracting `smartmcp_discover` overhead and excluding failed calls or handshakes), conservatively pricing cached schema prefixes at **`$0.50 / 1M` tokens** and uncached response compaction at **`$3.00 / 1M` tokens**.
+- **Signed Net-ROI with negative-delta honesty:** [Usage](https://smartmcp.app/analytics) and `GET /api/v1/analytics/net-roi` meter **only successful top-level tool calls** (excluding batch child rows, failed HTTP-200 tool errors, and handshakes), subtracting both `smartmcp_discover` and verification overhead tokens. Pricing conservatively values cached schema prefixes at **`$0.50 / 1M` tokens** and uncached response compaction/overhead at **`$3.00 / 1M` tokens**. Whenever gateway overhead exceeds avoided tokens, the signed breakdown preserves the **negative `netTokenDelta` and `netEstimatedUsdDelta`** (`overheadExceededSavings: true`) instead of clamping to zero.
+- **Measured facts vs. opt-in time model:** Token economics (`measured_only`) stay strictly separated from any user-entered time-saved assumptions (`minutesSavedPerVerifiedAction`, `hourlyRateUsd` — both default to `0`, never inventing fabricated hours saved; opting in labels outputs explicitly as `user_assumption_estimate`).
 - **Separate gateway vs. upstream timing:** Slow third-party APIs never skew your gateway latency percentiles (`p50`/`p95`/`p99`), and upstream `404`/`400` client errors are reported accurately instead of looking like gateway outages.
-- **Adaptive Harness Studio (`/workbench`):** Inspect your profile's full 8-component context footprint, run out-of-band optimization suggestions, adopt tighter instructions or tool filters with 1-click rollback, and keep `smartmcp__inspect_harness` summaries compact (`< 16 KB`) when inspecting from chat.
+- **Statistically rigorous Adaptive Harness Studio (`/workbench`):** Inspect your profile's full 8-component context footprint, run out-of-band optimization suggestions, adopt tighter instructions or tool filters with 1-click rollback, and keep `smartmcp__inspect_harness` summaries compact (`< 16 KB`) when inspecting from chat. Held-out capability vs. regression evaluations compute **Wilson 95% confidence intervals** on `pass@k`, `pass^k`, and trial pass rates, apply paired exact McNemar or paired bootstrap CI tests, and return **`insufficient_evidence`** whenever paired sample sizes or confidence intervals are underpowered — never over-claiming an improvement.

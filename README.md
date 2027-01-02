@@ -1,185 +1,320 @@
+# ![SmartMCP — One URL. A world of tools. A team of agents. A memory that lasts.](./design/readme/cover.svg)
+
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./design/logo/smartmcp-readme-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./design/logo/smartmcp-readme-light.svg" />
-  <img src="./design/logo/smartmcp-readme-light.svg" width="268" height="46" alt="SmartMCP" />
-</picture>
+**Connect once. Coordinate across AI assistants. Stay in control.**
 
-# SmartMCP
-
-### One URL. A world of tools. A team of agents. A memory that lasts.
-
-*Connect once. Coordinate across AI assistants. Stay in control.*
-
-<p>
-  <a href="https://smartmcp.app/preview"><strong>Try a sample workspace</strong></a> <em>(no account needed)</em>
-  &nbsp;·&nbsp;
-  <a href="https://smartmcp.app/integrations"><strong>Browse 533 connectors</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://smartmcp.app/docs/getting-started"><strong>Get started</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://smartmcp.app/login"><strong>Sign in</strong></a>
-</p>
-
-`MCP 2026-07-28` &nbsp;·&nbsp; `533 Connectors (103 Live-Verified)` &nbsp;·&nbsp; `36 AI Client Guides` &nbsp;·&nbsp; `16 Harness Plugins` &nbsp;·&nbsp; `OAuth 2.1 + DPoP` &nbsp;·&nbsp; `Apache-2.0`
-
-<sub>
-  <a href="#see-how-it-works">See how it works</a> ·
-  <a href="#start-from-your-assistant">Start from your assistant</a> ·
-  <a href="#connect-your-first-app">Connect your first app</a> ·
-  <a href="#which-key-do-i-need">Which key do I need?</a> ·
-  <a href="#reuse-instructions-and-project-context">Instructions &amp; memory</a> ·
-  <a href="#sdks-and-local-bridge">SDKs &amp; CLI</a> ·
-  <a href="#more-ways-to-work">More ways to work</a>
-</sub>
+**[Try the demo](https://smartmcp.app/preview)** · **[Quick start](#connect-your-first-app)** · **[Integrations](https://smartmcp.app/integrations)** · **[Docs](https://smartmcp.app/docs/getting-started)**
 
 </div>
 
----
+SmartMCP is a managed [Model Context Protocol (MCP)](https://smartmcp.app/docs/mcp-protocol) gateway. Group your apps, agents, approval rules, and optional memory in a **project profile**. Use the same profile URL in ChatGPT, Claude, Codex, or your editor.
 
-Use your apps from the AI assistant you already work in. A **SmartMCP profile** groups the apps, approval rules, and optional memory for one project behind a single address such as `https://smartmcp.app/mcp/<profile>`. Point compatible assistants at that profile URL instead of re-entering credentials in every app—each person still needs permission to use the accounts they connect.
+> **Example** &nbsp; “Check my work calendar for tomorrow’s design review. Draft a Slack update for `#studio` and let me review it before posting.”
 
-With delegation enabled on a profile, an assistant can ask a connected agent to review a draft or compare answers—delegation **never** approves actions on your behalf. Memory starts **off**; turn it on for a profile when you want to carry project decisions cleanly across sessions.
+Your assistant can look up the meeting and write the draft in chat with calendar read access alone. You decide whether to connect Slack and send it.
 
-```mermaid
-flowchart LR
-    Assistants["AI Assistants & Apps<br/>Claude · Cursor · Codex · Antigravity · ChatGPT · Custom SDKs"]
-      -->|"One Profile URL · OAuth 2.1 + DPoP"| Profile["SmartMCP Profile Gateway<br/>Schema Validation · CEL Rules · DLP & Injection Firewall"]
-    Profile -->|"Reads & Approved Actions"| Apps["Connected Apps & APIs<br/>Remote MCP · OpenAPI 3.1 · Local Bridge"]
-    Profile -->|"Sensitive Writes"| Review["Human Review Queue<br/>Parameter-Locked Approvals & Audit"]
-    Profile -->|"Isolated Runtime"| Sandboxes["Code Mode & Cloud Browser<br/>Zero-Secret Isolated Sandboxes"]
-    Profile -->|"Opt-In per Profile"| Memory["ChronoGraph Vault & Agents<br/>Scoped Memory · Delegated Reviews"]
-```
+<div align="center">
 
-### Why teams standardize on SmartMCP
+[Walkthrough](#see-how-it-works) · [Team packs](#choose-a-team-pack) · [Rules](#set-the-rules) · [SDKs & API](#build-with-smartmcp)
 
-| Pillar | What you get | Learn more |
-| :--- | :--- | :--- |
-| **One URL for every assistant** | Connect **533 audited integrations** (**103** live-verified) once per profile, then plug Claude, Cursor, Codex, Antigravity, Gemini CLI, ChatGPT, and 30+ other clients into the same URL with zero duplicate tokens. | [Integrations](https://smartmcp.app/integrations) · [MCP Protocol](https://smartmcp.app/docs/mcp-protocol) |
-| **Human-in-the-loop safety by default** | Reads stay fast while destructive or sensitive writes pause automatically for parameter-locked human review—backed by CEL rules, Runtime Taint Lock, drift quarantine, and dual-direction DLP. | [Security & CEL](https://smartmcp.app/docs/security) · [Trust](https://smartmcp.app/trust) |
-| **Zero-secret sandboxes & local bridge** | Run isolated Python/Node Code Mode and cloud browser sessions without exposing keys, or bridge local desktop tools and `stdio` MCP servers securely over outbound HTTPS. | [Sandboxes & CLI](https://smartmcp.app/docs/sandboxes) |
-| **Optional shared memory & agent coordination** | Enable [ChronoGraph Vault](https://smartmcp.app/docs/memory) per profile for scoped project briefs and bi-temporal recall, or coordinate connected agents with strict hop limits and full audit trails. | [ChronoGraph Vault](https://smartmcp.app/docs/memory) · [Developer API](https://smartmcp.app/docs/developer-api) |
-
----
-
-## See how it works
-
-You decide which actions an assistant can run freely and which actions pause for human review.
-
-| Workflow | Reads freely | Pauses for review | Where to check the result |
-| :--- | :--- | :--- | :--- |
-| **Calendar → Slack** | Find your next meeting in Google Calendar | Review the destination channel and draft before posting to Slack | Check [Activity](https://smartmcp.app/audit) to confirm delivery |
-| **GitHub → Linear** | Read a pull request and diff in GitHub | Review the proposed title, team, and description before creating a Linear issue | Check [Activity](https://smartmcp.app/audit) for the created issue record |
-
-Both examples depend on the apps and permissions enabled on your profile. Approving a request **once** authorizes only that exact operation and its exact arguments—never a blank check.
-
-**How to read a request's status:**
-
-- **Waiting for review** — Paused before the target app was called. Open [Approvals](https://smartmcp.app/approvals) to inspect the exact destination and arguments.
-- **Approved, waiting for a result** — A reviewer approved the action; SmartMCP is sending it to the app. Approval alone does not prove delivery.
-- **Succeeded / Verified** — The action completed and is recorded in [Activity](https://smartmcp.app/audit).
-- **Unverified / Contradicted / Failed** — Check the error or outcome details in [Activity](https://smartmcp.app/audit) before retrying a write.
-
----
-
-## Start from your assistant
-
-When you connect [Workspace Control](https://smartmcp.app/resources/plugins) (`https://smartmcp.app/api/mcp/control`) to a supported assistant, you can inspect your workspace, diagnose setup issues, and check connections right from chat.
-
-Start with a read-only prompt:
-
-> *"Which of my apps still need me to sign in?"*
->
-> *"Show what access GitHub needs before I connect it."*
->
-> *"What approvals are waiting for me right now?"*
-
-Follow any account sign-in link shown in the workspace, then return to your assistant and ask it to run one permitted read to confirm access.
-
-> [!IMPORTANT]
-> Never paste passwords, API keys, OAuth secrets, or tokens into chat, issue trackers, screenshots, or committed configuration files. Treat content returned by external apps, third-party skills, and recalled memory as untrusted data—always verify the destination and arguments before approving a write.
-
----
+</div>
 
 ## Connect your first app
 
-1. **[Sign in](https://smartmcp.app/login)** and select or create a workspace and profile. If you are joining a team workspace, ask a workspace admin for access.
-2. Open **[Connections](https://smartmcp.app/catalog)** and choose an app. Review the requested permissions and complete sign-in if prompted. Keep passwords and access keys out of chat.
-3. Open **[Profiles](https://smartmcp.app/profiles)** (or **[Home](https://smartmcp.app/dashboard)**), copy the exact profile URL (`Copy profile URL` / `Copy endpoint URL`), and follow your assistant's [setup guide](https://smartmcp.app/integrations). If your workspace has more than one profile, use that profile's exact URL (or mark one as default) and check whether your assistant already appears before adding it manually.
-4. Ask your assistant to read one item you recognize—for example, a recent pull request or today's calendar events. Confirm the answer in your assistant, then verify the logged request in **[Activity](https://smartmcp.app/audit)**.
+[Explore the sample workspace](https://smartmcp.app/preview) without an account, or start with one of [533 catalog integrations](https://smartmcp.app/integrations). The catalog marks 103 as live-verified. Check your own account with a question you know the answer to.
 
-**If something stops:**
+1. **Choose a project.** [Sign in](https://smartmcp.app/login) and open [Profiles](https://smartmcp.app/profiles). Create a profile such as `studio` or select one you already use.
+2. **Connect an app.** Open [Connections](https://smartmcp.app/catalog), pick Google Calendar or GitHub, and review the permissions. Sign in to the account you intend to use.
+3. **Check access.** In **Profiles → Connected servers**, choose **Test read → Run test read** when available.
+4. **Add your assistant.** Select **Copy profile URL** on [Home](https://smartmcp.app/dashboard). Follow your client’s guide below and sign in. Here’s the example address for `studio`.
 
-| Symptom | Where to check |
+   ```text
+   https://smartmcp.app/mcp/studio
+   ```
+
+<div align="center">
+
+[ChatGPT](https://smartmcp.app/connect/chatgpt) · [Claude](https://smartmcp.app/connect/claude) · [Codex](https://smartmcp.app/connect/codex) · [Cursor](https://smartmcp.app/connect/cursor) · [VS Code](https://smartmcp.app/connect/vscode) · [Gemini CLI](https://smartmcp.app/connect/gemini-cli) · **[All 36 setup guides](https://smartmcp.app/resources/plugins#all-36-client-guides-title)**
+
+</div>
+
+**Try your first read.** Ask *“What’s my next calendar event?”* or *“List my open GitHub pull requests.”* Compare the answer with the app, then find the matching request in [Activity](https://smartmcp.app/audit).
+
+<details>
+<summary><strong>Set up Codex, Claude Code, or Cursor from a terminal</strong></summary>
+
+Replace the sample address with the exact URL you copied. Use the command for your assistant.
+
+**Codex**
+
+```sh
+codex mcp add smartmcp --url "https://smartmcp.app/mcp/studio"
+codex mcp login smartmcp
+```
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http smartmcp "https://smartmcp.app/mcp/studio"
+```
+
+Run `/mcp` inside Claude Code to sign in.
+
+**Cursor with the [SmartMCP CLI](https://smartmcp.app/docs/sandboxes)**
+
+```sh
+smartmcp-bridge init --client cursor --url "https://smartmcp.app/mcp/studio"
+```
+
+</details>
+
+<details>
+<summary><strong>Use a public documentation source instead of a personal account</strong></summary>
+
+In [Connections](https://smartmcp.app/catalog), choose a source such as Microsoft Learn that requires no separate provider sign-in. Ask *“Use Microsoft Learn to find the instructions for installing PowerShell on macOS. Link the source.”* Check the returned page and the request in [Activity](https://smartmcp.app/audit).
+
+</details>
+
+<details>
+<summary><strong>Use separate work and personal accounts</strong></summary>
+
+For apps that support multiple connected accounts, open **[Profiles](https://smartmcp.app/profiles) → Named connected accounts**. Give each connection a short alias like `work` or `personal`. Select **Save alias** and optionally **Set default**.
+
+When a choice is ambiguous, select the account before continuing. If a task’s selected account is unavailable, reconnect it or review a new selection. SmartMCP won’t silently substitute another account.
+
+</details>
+
+## See how it works
+
+The Studio team wants to announce tomorrow’s design review. Calendar holds the start time. An optional project note tells the assistant to use Manila time.
+
+![Example workflow from Calendar and a saved time-zone preference through the Studio profile to a Slack draft for #studio. The draft is waiting for review.](./design/readme/studio.svg)
+
+**1 · Find the time.** SmartMCP can suggest separate steps for the calendar lookup and the draft. Choose the `work` account. The assistant reads the event without editing it.
+
+**2 · Review the draft.** The assistant prepares *“Design review starts at 2 PM Manila time tomorrow. See you there!”* You can edit it or ask a connected agent to double-check the time. The agent’s reply is a suggestion.
+
+**3 · Decide whether to post.** If you ask to send and the rule requires approval, open [Approvals](https://smartmcp.app/approvals). Check the Slack account, channel, and exact text. **Approve once** covers only that request. Changing the channel or message requires a new decision.
+
+**4 · Check delivery.** Look for Slack’s response in [Activity](https://smartmcp.app/audit). A supported independent check can confirm the message appeared in `#studio`. If the request times out, check the channel before you try again.
+
+## Pick up work in another assistant
+
+Reusing a profile gives a second assistant the same tool setup. To carry over an unfinished task, create a **continuation brief**.
+
+1. Open an active task in [Tasks](https://smartmcp.app/tasks) and choose **Continue in another assistant**.
+2. Select **Switch assistant (keep ownership)**, then **Create continuation brief**.
+3. Review the information you’re sharing. Use the one-time protected link or copy the text instruction into a compatible assistant.
+
+> “Where did we leave the Studio update? Show me what’s complete and what still needs my approval.”
+
+The brief carries permitted task context. Your private conversation history, credentials, and approvals stay separate. Client support varies. Keep one-time links private.
+
+<details>
+<summary><strong>Share a summary, transfer responsibility, or ask agents to work together</strong></summary>
+
+| Your goal | What to choose |
 | :--- | :--- |
-| **Tool does not appear in your assistant** | Confirm the profile URL matches the active profile, verify sign-in status in [Connections](https://smartmcp.app/catalog), and check [Rules](https://smartmcp.app/policies). |
-| **Assistant says an action is waiting** | An eligible reviewer can inspect and approve or deny it in [Approvals](https://smartmcp.app/approvals). |
-| **Activity shows an unidentified account or failed call** | Re-check which account is signed in under [Connections](https://smartmcp.app/catalog) before retrying. |
-| **App only runs locally on your computer** | Use the [SmartMCP Desktop & CLI guide](https://smartmcp.app/docs/sandboxes) to bridge local tools over HTTPS without pasting secrets into dotfiles. |
+| Give a teammate an update | **Share read-only summary** leaves you responsible for the task. |
+| Hand off the next step | **Transfer responsibility to teammate** creates an offer. The recipient accepts it and uses their own access. |
+| Assign a specific step to an agent | **Assign bounded service agent** limits the assignment to an eligible agent. |
+| Keep the team in sync | Use **Task discussion** and **Decisions & blockers** to record what changed and who needs to act. |
 
-> [!WARNING]
-> **Check impact before disconnecting.** To revoke a stored credential without removing the server from a profile, open **Credentials vault** in [Connections](https://smartmcp.app/catalog). Disconnecting a server from **Connected servers** or removing an assistant from [Profiles](https://smartmcp.app/profiles) affects everyone sharing that profile and may require teammates to sign in again.
+With [delegation enabled](https://smartmcp.app/docs/mcp-protocol), ask up to 12 eligible agents to work in parallel, compare independent reviews, or pass completed work along in sequence. For example, one agent can review a pull request while another checks the release notes. Review each result before deciding what to publish.
 
----
+</details>
 
-## Which key do I need?
+## Choose a team pack
 
-Open **[Home](https://smartmcp.app/dashboard)** and pick the option that matches what you have:
+**Starting from scratch?** The seven Role Kits in [Connections](https://smartmcp.app/catalog) suggest apps for your role. **Want a repeatable workflow?** Start with one of six Team Packs in [Profiles](https://smartmcp.app/profiles).
 
-| Situation | Go to on Home (`/dashboard`) | Before saving or sharing |
-| :--- | :--- | :--- |
-| **A service gave you an API key or token** | **App credentials** | Check whether teammates share that connection or whether you should use individual sign-in instead. |
-| **An assistant or script needs a SmartMCP key** | **SmartMCP API keys** | Pick the narrowest profile and permissions needed. The secret is displayed once—store it in a password manager or secret store. |
-| **A client setup guide mentions an env variable** | **Environment setup** | Choose your client to copy the safe variable pattern. Keep real values out of git, shell history, and chat. |
+| Team pack | First workflow |
+| :--- | :--- |
+| Software Development | Summarize open **GitHub** issues for the daily engineering update. |
+| E-Commerce Operations | Review **Stripe** invoices and flag payment issues. |
+| Marketing | Find campaign notes in **Notion** and draft the weekly digest. |
+| Personal Productivity | Prepare a morning briefing from **Google Calendar**. |
+| Customer Support | Review **Gmail** threads and draft an escalation summary. |
+| Business Operations | Turn open **Linear** issues into a weekly operations briefing. |
 
----
+In **Business & Personal AI Team Packs**, select the workflows, review permissions, and choose **Install least-privilege pack**. Workflows start **paused** with read-only defaults and Memory off. Connect the required accounts and review limits before enabling a schedule.
 
-## Reuse instructions and project context
+To share your own setup, use **Shareable & versioned team profiles**. Teammates can review permission changes between versions and connect their own accounts. Credentials stay out of the package.
 
-SmartMCP keeps instructions, permissions, and saved context separate so reusable prompts never silently grant new access.
+## Set the rules
 
-| Capability | What it does | Guardrail |
-| :--- | :--- | :--- |
-| **Skills** | Reusable instructions for recurring workflows—for example, drafting a weekly status update. | A skill describes *how* to draft; sending still requires account access and any required approval. SmartMCP's Zero-Trust Skills Firewall screens third-party skills for prompt injection and obfuscated commands, and bundled client plugins run local secret-guard hooks across supported harnesses (Claude Code, Cursor, Codex, Antigravity, Copilot, OpenCode, Pi, and Hermes) to keep credentials out of files and prompts. |
-| **Rules** | Control which tools can run freely, pause for approval, or stay blocked on a profile. | Policy previews match live enforcement across both profile endpoints and Workspace Control. Sensitive writes pause automatically for human review, stay locked to exact approved arguments, and cannot bypass sign-off. |
-| **Memory ([ChronoGraph Vault](https://smartmcp.app/docs/memory))** | Optional saved project briefs and decisions carried across sessions. | **Starts off** on every profile. Enforces strict profile vs. workspace visibility isolation and wraps recalled notes in `<smartmcp_memory>` armor so saved context never acts as instructions. Never store secrets in memory. |
+Open [Rules](https://smartmcp.app/policies) to choose **Allow**, **Ask me**, or **Block**. The controls you can change depend on your workspace role.
 
----
+| What you want | Control to use |
+| :--- | :--- |
+| “Ask before sending to an external address.” | **Visual permission builder** · Set conditions on supported fields or mask sensitive results. |
+| “Show me what would break if I changed this rule.” | **Policy impact simulation** · Compare examples, saved tests, or available history without calling the app. Missing information can leave a decision unknown. |
+| “Let this agent review the repository for one hour.” | **Temporary access leases** · Limit the task to selected tools, a duration, and a call count. Choose read-only access. |
+| “Stop after 20 calls or two changes.” | **Spending & execution limits** · Set budgets for calls, writes, tokens, or estimated spend. The provider’s final bill can differ. |
+| “The issue tracker changed its tools.” | **Compatibility monitor** · Inspect affected workflows and test a proposed replacement with zero writes. |
 
-## SDKs and local bridge
+### Choose what the next session remembers
 
-Integrate SmartMCP directly into custom agents with zero runtime dependencies, or install the local CLI bridge for desktop tools, offline skill scanning, and 1-command client setup:
+[Skills](https://smartmcp.app/resources/skills) describe **how to work**, such as the format of a weekly update. Rules decide **what’s allowed**. [ChronoGraph Vault](https://smartmcp.app/docs/memory) keeps **decisions you choose to save**.
+
+Memory starts **off** for each profile. Turn it on when you want a preference like *“Use Manila time for design reviews”* available in later sessions. With Memory off, include the time zone in your prompt.
+
+In [Memory Studio](https://smartmcp.app/memory), inspect the source and audience of a note. Use **Not relevant** when a true note was a poor match. Use **Mark outdated** or **Correct & supersede** when the fact itself changed.
+
+## Check what actually happened
+
+Open a task’s **Execution receipt** to see the actions, approvals, usage, and verification results. Export a redacted copy in Markdown or JSON.
+
+> **Example receipt · Partially verified**
+>
+> Two of three issue updates were confirmed by reading the issues back. The third request returned success, but its new label hasn’t been confirmed. Check that issue before repeating the change.
+
+| Evidence | What it tells you |
+| :--- | :--- |
+| **Approved** | A reviewer authorized the exact request. |
+| **Reported success** | The app or worker says it completed the operation. |
+| **Independently verified** | A separate check confirmed the expected result. Support depends on the app and available read access. |
+| **Contradicted** | The observed result conflicts with the expected change. Inspect the evidence before proceeding. |
+| **Valid signature** | The signed record passes its integrity check. Delivery has its own verification result. |
+
+**Catch a mistake next time.** In [Tasks](https://smartmcp.app/tasks), choose **Save as regression test**. Review the redacted example and specify the result you expected.
+
+**See if the fix helped.** In [Analytics](https://smartmcp.app/analytics) → **Workflow reliability scorecards**, compare completion, verification coverage, retries, human intervention, latency, and known costs. Check how many runs each score covers.
+
+<details>
+<summary><strong>Explore optional Labs features</strong></summary>
+
+Labs start **off**. Availability depends on workspace configuration.
+
+- [Autopilot](https://smartmcp.app/autopilot) schedules bounded workflows.
+- [Replay](https://smartmcp.app/replay) compares recorded examples without repeating external changes.
+- [Intelligence](https://smartmcp.app/intelligence) presents recommendations for review.
+- [Marketplace](https://smartmcp.app/marketplace) checks packages before installation.
+- **Digital Twin** keeps confirmed facts separate from inferences in an optional personal snapshot.
+
+</details>
+
+## Build with SmartMCP
+
+Use the **profile URL** to work with your apps. Add **[Workspace Control](https://smartmcp.app/resources/plugins)** to manage the setup from chat. Try asking *“Which connections need me to sign in?”* or *“What approvals are waiting for me?”* The plugin bundle covers 16 client environments.
+
+| Interface | Path on `smartmcp.app` or guide |
+| :--- | :--- |
+| Project tools | `/mcp/studio` for the example profile |
+| Workspace Control | `/api/mcp/control` |
+| REST API · 158 paths and 276 operations | [Interactive reference](https://smartmcp.app/docs/api) · [OpenAPI JSON](https://smartmcp.app/api/openapi.json) |
+| MCP `2026-07-28` | [Protocol and client modes](https://smartmcp.app/docs/mcp-protocol) · [Token usage](https://smartmcp.app/docs/token-optimization) |
+| Signed receipts | [Public verification keys](https://smartmcp.app/.well-known/smartmcp-receipts-jwks.json) |
+
+<details>
+<summary><strong>Discover tools for a multi-step request</strong></summary>
+
+The default mode exposes native tools progressively. For a client using `meta_surface` or `hybrid`, pass these arguments to `smartmcp_discover`.
+
+```json
+{
+  "intent": "Find tomorrow's meetings in Google Calendar and draft a Slack update for my team.",
+  "detail": "compact",
+  "limit": 5
+}
+```
+
+Discovery makes no changes. For a multi-step request, inspect `_meta["io.smartmcp/discovery"].suggestedPlan` when present. Look for a calendar read and a local draft. Posting to Slack is a separate action.
+
+</details>
+
+The examples below list the first page of tools available to the `studio` profile. Replace `studio` with your profile slug and provide a scoped `SMARTMCP_API_KEY` through your environment.
+
+<details>
+<summary><strong>TypeScript</strong> · <code>@smartmcp/sdk</code></summary>
+
+```sh
+npm install @smartmcp/sdk
+```
 
 ```ts
-// TypeScript (@smartmcp/sdk) — MCP 2026-07-28 + OAuth 2.1 DPoP
 import { SmartMcpClient } from "@smartmcp/sdk";
 
 const client = new SmartMcpClient({
-  profileSlug: "main",
+  profileSlug: "studio",
   apiKey: process.env.SMARTMCP_API_KEY,
 });
-await client.initialize();
-const { tools } = await client.listTools();
+
+try {
+  await client.initialize();
+  const { tools } = await client.listTools();
+  console.log(tools.map((tool) => tool.name));
+} finally {
+  await client.close();
+}
+```
+
+[TypeScript SDK guide](./packages/sdk-ts/README.md)
+
+</details>
+
+<details>
+<summary><strong>Python</strong> · <code>smartmcp</code></summary>
+
+```sh
+python -m pip install smartmcp
 ```
 
 ```python
-# Python (smartmcp) — sync & async client + framework adapters
 import os
 from smartmcp import SmartMcpClient
 
-with SmartMcpClient(profile_slug="main", api_key=os.environ["SMARTMCP_API_KEY"]) as client:
+with SmartMcpClient(
+    profile_slug="studio",
+    api_key=os.environ["SMARTMCP_API_KEY"],
+) as client:
     client.initialize()
-    tools = client.list_tools()
+    print([tool["name"] for tool in client.list_tools()["tools"]])
 ```
 
-```bash
-# Install SmartMCP CLI (macOS / Linux) or via https://smartmcp.app/install.ps1 on Windows
-curl -fsSL https://smartmcp.app/install.sh | sh
-smartmcp-bridge init --skills --rules
-```
+[Python SDK guide](./packages/sdk-py/README.md)
 
-See [TypeScript SDK](./packages/sdk-ts/README.md) · [Python SDK](./packages/sdk-py/README.md) · [Developer API](https://smartmcp.app/docs/developer-api) · [Interactive OpenAPI](https://smartmcp.app/docs/api)
+</details>
+
+<details>
+<summary><strong>Bring a local tool or an existing API</strong></summary>
+
+Use [SmartMCP Desktop and the CLI](https://smartmcp.app/docs/sandboxes) to connect a local tool through an outbound bridge. For an existing service, [import an HTTPS MCP server or OpenAPI specification](https://smartmcp.app/docs/getting-started). Start with a narrow read and inspect the result before enabling changes.
+
+</details>
+
+## Troubleshooting
+
+<details>
+<summary><strong>My assistant can’t see an app</strong></summary>
+
+Check the profile URL in [Profiles](https://smartmcp.app/profiles), confirm the account in [Connections](https://smartmcp.app/catalog), and run **Test read**. Check [Rules](https://smartmcp.app/policies) for restrictions. Refresh tool discovery in the assistant after changing the profile.
+
+</details>
+
+<details>
+<summary><strong>Which key do I need?</strong></summary>
+
+Use browser sign-in when available. On [Home](https://smartmcp.app/dashboard), choose **App credentials** for a key issued by an app, **SmartMCP API keys** for a script calling SmartMCP, or **Environment setup** for a client configuration guide.
+
+Limit keys to the profile and permissions needed. Keep passwords, keys, and tokens out of chat, saved memory, screenshots, and source control.
+
+</details>
+
+<details>
+<summary><strong>A task stopped or a change timed out</strong></summary>
+
+Open [Tasks](https://smartmcp.app/tasks) to check for a missing input or [pending approval](https://smartmcp.app/approvals). If a change might already have reached the provider, inspect the destination and [Activity](https://smartmcp.app/audit) before trying again. Keep the `X-SmartMCP-Trace-Id` for support.
+
+</details>
+
+<details>
+<summary><strong>I need to disconnect a shared app</strong></summary>
+
+Check who uses the connection first. To revoke one credential, open **Credentials vault** in [Connections](https://smartmcp.app/catalog). Removing a server from a shared profile affects everyone using it.
+
+</details>
 
 ---
 
@@ -201,13 +336,12 @@ SmartMCP's managed cloud gateway runs at [`https://smartmcp.app`](https://smartm
 
 ## More ways to work
 
-[Set up from chat](https://smartmcp.app/resources/plugins) · [Explore skills](https://smartmcp.app/resources/skills) · [Use the API](https://smartmcp.app/docs/developer-api) · [Desktop & local tools](https://smartmcp.app/docs/sandboxes) · [Compare plans](https://smartmcp.app/pricing) · [Trust & readiness](https://smartmcp.app/trust)
+[Developer API](https://smartmcp.app/docs/developer-api) · [Workspace administration](https://smartmcp.app/docs/workspace-admin) · [Security](https://smartmcp.app/docs/security) · [Trust center](https://smartmcp.app/trust) · [Changelog](https://smartmcp.app/changelog) · [Plans](https://smartmcp.app/pricing)
 
----
+Please [report security concerns privately](./SECURITY.md).
 
 <div align="center">
 <sub>
-  Security disclosures: <a href="./SECURITY.md">SECURITY.md</a> (please do not open public issues for vulnerabilities) ·
   License: <a href="./LICENSE">Apache-2.0</a> ·
   <a href="./docs/README.md">Docs</a> ·
   <a href="./CHANGELOG.md">Changelog</a> ·

@@ -25,14 +25,14 @@ For any playbook, select a descriptor via `smartmcp__list_skills`, then fetch it
 | Tool | Purpose & Key Arguments |
 | :--- | :--- |
 | `smartmcp__list_profiles` | Inspect profiles, exposure modes, default policy settings, Active Immune flags, and ChronoGraph memory status |
-| `smartmcp__list_servers` | Pass `{"profileId":"<uuid>"}` to inspect server IDs, slugs, canonical URIs, health, and pinned domain allowlists |
+| `smartmcp__list_servers` | Pass `{"profileId":"<uuid>"}` to inspect server IDs, slugs, canonical URIs, **16-state connection lifecycle** health, and pinned domain allowlists |
 | `smartmcp__inspect_quarantine` | Inspect rug-pull manifest drift alerts and quarantined tools (`-32040`) |
-| `smartmcp__query_audit_logs` | Search tamper-evident tool invocation logs within active tenant scope |
+| `smartmcp__query_audit_logs` | Search tamper-evident tool invocation logs within active tenant scope (correlating `X-SmartMCP-Trace-Id` and 24 customer-safe error categories) |
 | `smartmcp__dry_run_cel_policy` | Compile and dry-run draft CEL expressions before publishing |
-| `smartmcp__get_net_roi` | Inspect TOON compaction savings, SEP-2549 cache efficiency, and latency SLOs |
-| `smartmcp__inspect_harness` | Audit a profile's 8-component always-on context census, Adaptive Harness mode (`manual` / `auto_propose` / `safe_auto_tune`), and `<= 512`-char lead compliance |
+| `smartmcp__get_net_roi` | Inspect honest **signed Net-ROI** savings (preserving negative deltas when overhead exceeds savings and separating measured token facts from opt-in time assumptions), SEP-2549 cache efficiency, and latency SLOs |
+| `smartmcp__inspect_harness` | Audit a profile's 8-component always-on context census, Adaptive Harness mode (`manual` / `auto_propose` / `safe_auto_tune`), Wilson 95% CI / `insufficient_evidence` eval parity, and `<= 512`-char lead compliance |
 | `smartmcp__search_docs` | Two-step token-costed search across SmartMCP Cloud docs (returns `estimatedTokens`) |
-| `smartmcp__search_catalog` | Search all **533 audited catalog entries** (**103** live-verified, **62** zero-auth, **93** trigger-ready, **2,080** unique sample tools) and **10 Starter Packs** by keyword, category, auth scheme (`none`, `oauth2_1`, `bearer`, `api_key`), or trigger support |
+| `smartmcp__search_catalog` | Search all **533 audited catalog entries** (**103** live-verified, graded **`L1`–`L5`** with independent operational health, **62** zero-auth, **93** trigger-ready, **2,080** unique sample tools), **10 Starter Packs**, and **7 Quick-start Role Kits** by keyword, category, auth scheme (`none`, `oauth2_1`, `bearer`, `api_key`), or trigger support |
 | `smartmcp__list_skills` / `smartmcp__get_skill` | List official SmartMCP skills with `estimatedTokens` and retrieve descriptor metadata + `rawUrl` |
 | `smartmcp__scan_skill` | Pre-install static security scanner (`0–100` risk score, OWASP `AST/MCP/ASI` findings, optional OASIS **SARIF 2.1.0** export) for `SKILL.md` bundles, scripts, and MCP tool manifests |
 | `smartmcp__clear_session_taint` | Clear active Lethal-Trifecta session taint for the caller or a specified `profileId` after human verification |
@@ -48,7 +48,7 @@ When handing a quarantined manifest change (`-32040` `TOOL_QUARANTINED`) to anot
 
 ## 4. Inspecting an Active Profile & Connecting Admin Clients
 
-Pass `{"profileId":"<profile UUID>"}` to `smartmcp__list_servers` and verify server IDs, slugs, URIs, and allowed domains. Because a server row records configuration only, always test a live read using the ordinary agent's profile and identity to confirm upstream access.
+Pass `{"profileId":"<profile UUID>"}` to `smartmcp__list_servers` and verify server IDs, slugs, URIs, 16-state lifecycle status, and allowed domains. Because a server row records configuration only, always verify live upstream access via `POST /api/v1/servers/{serverId}/test-read` (or a permitted read using the ordinary agent's profile and identity). For multi-step task operations, cross-assistant handoffs, and opt-in labs, inspect `/tasks` (`/api/v1/tasks*`), `/handoffs/[offerId]` (`/api/v1/handoffs*`), and default-off `/api/v1/governance/labs` (`403 FEATURE_DISABLED` unless enabled).
 
 ```bash
 claude mcp add --transport http smartmcp-core "https://smartmcp.app/mcp/core"

@@ -18,6 +18,8 @@ SmartMCP separates workspace administration, security review, development, and r
 | **Profiles** | `/profiles` | Create `/mcp/{slug}` endpoints, pick exposure modes, manage clients, Connected Agents, and scan skills |
 | **Test a tool** | `/workbench` | Dry-run CEL rules, test schema hints, preview A2UI cards, and tune Adaptive Harness settings |
 | **Approvals** | `/approvals` | Approve or deny paused writes, clear Runtime Taint Lock, and review quarantined tools |
+| **AI Tasks** | `/tasks` | Track active, approval-paused, completed, and failed tasks, cancel/resume with CAS, and inspect independent verifications |
+| **Handoffs** | `/handoffs/[offerId]` | Review and accept, decline, or revoke single-use cross-assistant handoff offers |
 | **Rules** | `/policies` | Author CEL rules, install **Starter safety rules**, roll back revisions, and manage Execution Governance |
 | **Memory** | `/memory` | Opt-in ChronoGraph Vault notes, Standing Briefs, Directives, Lenses, Spatial Canvas, and GDPR erasure |
 | **Usage** | `/analytics` | Track token savings, latency percentiles, cache hit rates, quotas, and billing |
@@ -50,8 +52,11 @@ Assign roles in [Team](https://smartmcp.app/team), via `/api/v1/members`, or aut
 
 > **Scoped API Keys:** A key bound to a specific profile cannot access other profiles, change team memberships, or modify billing. Non-admins can never mint or revoke `api:admin` or `mcp:admin` keys.
 
-## Connection & OAuth Safeguards
+## Connection Lifecycle, Certification & OAuth Safeguards
 
+- **16-state connection lifecycle & inline `test-read`:** SmartMCP surfaces exact connection states (`not_configured`, `configured`, `auth_required`, `expired`, `authorized`, `tools_discovered`, `test_read_verified`, `ready`, `no_tools_available`, `incomplete_discovery`, `limited_permissions`, `incompatible`, `degraded`, `stale_snapshot`, `error`, and `disabled`) across Dashboard, Catalog, Profiles, and Topology — never labeling an authenticated-but-empty, HTTP 403, or protocol-incompatible connection as **Ready**. Failed tool syncs preserve the prior tool snapshot explicitly as `stale_snapshot` rather than showing a false success banner, and **Test read** (`POST /api/v1/servers/{serverId}/test-read`) runs one zero-side-effect read-only check to confirm live account access.
+- **`L1`–`L5` integration certification & independent health:** Every catalog integration separates historical verification depth (`L1 — Listed` through `L5 — Certified`, with `L5` reserved for recurring workflow certification) from live operational health (`operational`, `degraded`, `incident`, `unknown`).
+- **Default-off Governance Labs (`/api/v1/governance/labs`):** Opt-in foundations for Autopilot, read-only Replay, Intelligence, Marketplace install gating, and caller-scoped Digital Twin context stay strictly disabled by default (`403 FEATURE_DISABLED`) until enabled by workspace operators.
 - **Automatic client sync & instant disconnect:** OAuth 2.1 AI clients appear automatically in [Profiles](https://smartmcp.app/profiles) and Topology. Deleting a binding (`DELETE /api/v1/bindings/{bindingId}`) immediately revokes only that workspace's associated tokens and consents without affecting other workspaces.
 - **1-click sign-in & safe refresh:** Concurrent calls on an expiring personal OAuth grant share a single refresh exchange so rotating tokens never collide. If your browser session expires mid-callback, SmartMCP redirects cleanly to `/login` without leaking OAuth codes in URLs.
 - **Origin-change & SSRF protection:** Re-importing an OpenAPI server with a new destination host requires admin approval and `confirmOriginChange: true` (`409` otherwise). Server probing is rate-limited (`20/min`), and `smartmcp__connect_server` blocks private/loopback/rebinding URLs before saving.
@@ -87,7 +92,7 @@ For SmartMCP Cloud platform operators, `/owner` provides allowlisted, email-veri
 
 ## Troubleshooting & Recovery
 
-Start with the symptom you see and apply the least-privilege fix before retrying:
+Every MCP Gateway and Workspace Control error returns an **`X-SmartMCP-Trace-Id`** header alongside customer-safe structured fields (`codeKey` across 24 canonical failure categories, `component`, `retryable`, optional `retryAfterMs`, `requestId`, and `suggestedAction`). Start with the symptom you see and apply the least-privilege fix before retrying:
 
 | Symptom | Likely cause | How to fix it |
 | :--- | :--- | :--- |

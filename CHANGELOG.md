@@ -4,6 +4,16 @@ Customer-facing release notes for **SmartMCP Managed Cloud**, official SDKs (`@s
 
 Also published live at [https://smartmcp.app/changelog](https://smartmcp.app/changelog).
 
+## [2027.01.1] — 2027-01-02
+
+### Workflow Governance, Named Accounts, Multi-Step Discovery, Accessibility & Public Beta Launch
+
+- **Multi-Step Intent Discovery & Safe Local Drafts:** Upgraded tool discovery with structured multi-step planning (`_meta["io.smartmcp/discovery"].suggestedPlan`), argument-fit ranking, provider-aware abstention (`unavailableProviders`), and clear separation between read steps, local drafts, and approval-gated external writes.
+- **Named Connected Accounts & Cross-Assistant Continuity:** Added multi-account aliases (`work`, `personal`, etc.) and optional per-app defaults via `/api/v1/accounts` with zero silent cross-account fallback, targeted single-account disconnect, collaborative task comments/decisions, secret-free cross-assistant continuation briefs (`#token=...` masked by default), and strict reconciliation before retrying uncertain writes.
+- **Authoritative Verification Coverage & Offline Ed25519 Receipt Keys:** Unified task verification coverage (`verified`, `partially_verified`, `contradicted`, `reported_unverified`, `tainted_blocked`) across Tasks, Receipts, Handoffs, Scorecards, and Replay, and published public Ed25519 verification keys at `GET /.well-known/smartmcp-receipts-jwks.json`.
+- **Visual Field-Level Permissions, Leases, Budgets & Team Packs:** Expanded the Developer API to **`158` paths / `276` operations** with visual field-level policies, zero-write Policy Impact Simulation, Temporary Task-Scoped Access Leases, Hierarchical Execution & Spending Limits, Compatibility Monitoring, user-controlled ChronoGraph Vault feedback & correction, Wilson-CI / `pass^k` workflow scorecards, shareable versioned profile packages, 7 Quick-start Role Kits, and 6 Business & Personal AI Team Packs.
+- **Public Beta Launch Polish & WCAG 2.2 AA Accessibility:** Redesigned the project `README.md` with custom artwork, converted `/preview` and `/integrations` to fast statically rendered pages, added explicit social sign-in error recovery on `/login`, hardened public discovery rate limits, and completed 101 automated WCAG 2.2 AA accessibility scans (`0` violations).
+
 ## [2026.12.10] — 2026-12-31
 
 ### Late-2026 Protocol & Sandbox Standards, 12-Language Storefront & Workspace, and Plain-English Docs Overhaul

@@ -25,7 +25,7 @@ curl -fsS "https://smartmcp.app/mcp/engineering/utcp" \
 
 ## Narrowing & Governance Parity
 
-Inspect `tools[].name`, `inputs`, and `tool_call_template` (`url`, `http_method`, `content_type`, and `auth`) across any connected server on the profile—whether from SmartMCP's **533 audited catalog connectors** or a custom MCP/OpenAPI endpoint.
+Inspect `tools[].name`, `inputs`, and `tool_call_template` (`url`, `http_method`, `content_type`, and `auth`) across any connected server on the profile—whether from SmartMCP's **533 audited catalog connectors** (**103** live-verified, graded `L1`–`L5`) or a custom MCP/OpenAPI endpoint.
 
-- **Clean narrowing:** Append `?servers=releases,design` to limit the manual to specific connected servers. Quarantined tools are omitted automatically.
-- **Read-only discovery:** Fetching the manual never executes any tool. Each call requires an authorized execution request (`POST /mcp/{profile_slug}/tools/{name}/call`) evaluated against your profile's schemas, `pinnedSurface`, CEL rules, and human approval gates. [Discovery and calls over REST](./developer-api.md)
+- **Clean narrowing & lifecycle accuracy:** Append `?servers=releases,design` to limit the manual to specific connected servers. Only verified, discovered capabilities are exposed (quarantined tools are omitted automatically), and you can confirm live account connectivity with `POST /api/v1/servers/{serverId}/test-read` before sharing a manual with downstream runtimes.
+- **Read-only discovery & structured diagnostics:** Fetching the manual never executes any tool. Each call requires an authorized execution request (`POST /mcp/{profile_slug}/tools/{name}/call`) evaluated against your profile's schemas, `pinnedSurface`, CEL rules, human approval gates, and independent action verification — returning `X-SmartMCP-Trace-Id` plus customer-safe 24-category error metadata (`codeKey`, `component`, `retryable`, `suggestedAction`) on any failure. [Discovery and calls over REST](./developer-api.md)
